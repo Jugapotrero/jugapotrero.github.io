@@ -94,8 +94,8 @@ const conEjercicio = Base => class extends Base {
     }
     /* Ida y vuelta: la posición sale del reloj, así el toque y la línea coinciden siempre */
     if (this.llego || this.t < this.ini0) return; if (this.ult && !this.ult.ok && this.t - this.ult.t > this.ven) { this.ult.ok = 2; this.falla('Tarde'); if (this.llego) return; }
-    if (this.t >= this.sig) { this.ult = { t: this.sig, ok: this.ya1 }; this.ya1 = 0; this.vu++; if (this.vu >= this.TOT) { this.fdl = this.sig; } this.ant = this.sig; this.sig += this.durV(this.vu); SND.bote(.3); }
-    if (this.fdl && this.t - this.fdl > this.ven + .02) { this.mx = this.TOT % 2 ? 7 : -7; this.bueno = this.ok >= 9; return this.termina(`${this.ok} de ${this.TOT} vueltas a tiempo`); } if (this.fdl) return; const a = this.ant ?? this.ini0, k = clamp((this.t - a) / (this.sig - a), 0, 1), s = this.vu % 2 ? 1 : -1; this.mx = lerp(s * 7, -s * 7, k);
+    if (this.t >= this.sig) { this.ult = { t: this.sig, ok: this.ya1 }; this.ya1 = 0; this.vu++; if (this.vu >= this.TOT) { this.fdl = this.sig; } this.ida = this.sig; this.sig += this.durV(this.vu); SND.bote(.3); }
+    if (this.fdl && this.t - this.fdl > this.ven + .02) { this.mx = this.TOT % 2 ? 7 : -7; this.bueno = this.ok >= 9; return this.termina(`${this.ok} de ${this.TOT} vueltas a tiempo`); } if (this.fdl) return; const a = this.ida ?? this.ini0, k = clamp((this.t - a) / (this.sig - a), 0, 1), s = this.vu % 2 ? 1 : -1; this.mx = lerp(s * 7, -s * 7, k);
   }
   lista() {
     const e = this.sp.ej, yo = { id: 'yo', x: this.mx, y: this.my, k: this.sp.kit, n: this.sp.num, run: 1, yo: 1 }; if (e === 'fis') return [yo]; if (e === 'vel') return [yo, { id: 'rv', x: 1.700, y: this.ry, k: this.sp.rk, n: 11, run: 1, st: 'va' }]; const D = super.lista(); return e === 'gam' ? D.filter(q => q.id === 'yo') : D.filter(q => !q.a?.mani);
