@@ -3,6 +3,7 @@
    a: lo que se arregló · n: lo nuevo */
 const NOTAS = {
   L: [
+    { v: '0.2.2', f: '28 de diciembre', a: ['La apilada, rehecha: los rivales salen a cortarte y se tiran de verdad, y vos los pasás con un cambio de dirección. Antes se te pegaban y parecía que te dejaban pasar.', 'El verde de la apilada coincide con el momento en que el rival va a la pelota, y hay más tiempo entre uno y otro.'] },
     { v: '0.2.1', f: '28 de diciembre', n: ['Bebidas energéticas: ahora cada gol tiene un 25 % de chances de darte una. Antes era una fija por gol. Por ser la figura seguís ganando una segura.'] },
     { v: '0.2', f: '28 de diciembre', n: ['Jugada nueva, la apilada: te salen tres y tenés que tocar ▲ cuando el aro se pone verde. Si los pasás a los tres, mano a mano con el arquero.', 'Sponsors con marcas reales: de tu provincia en las categorías de abajo, nacionales en Primera y multinacionales en Europa. También en los carteles de la cancha.', 'Stamina en el partido: elegís esfuerzo mínimo, medio o máximo, y eso cambia cuántas jugadas te tocan. Si te quedás sin aire, te sacan.', 'Bebidas energéticas: arrancás con diez, ganás una por gol y otra por ser la figura, y las comprás con las fichas que dan los partidos ganados y los títulos.'] },
     { v: '0.1.2', f: '28 de diciembre', n: ['Estas notas: cada vez que cambie algo, te lo contamos al abrir el juego.'] },
