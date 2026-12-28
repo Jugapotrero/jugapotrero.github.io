@@ -12,7 +12,7 @@ const ANTES = {
     if (k === 'centro') return v === 'corner' ? 'afuera' : hay(/contra|robaste/i) ? 'robo' : al(['pelotazo', 'robo', 'pared']);
     if (['cabezazo', 'chilena'].includes(k)) return v === 'rebotado' ? 'palo' : hay(/c[oó]rner/i) ? 'esquina' : 'banda'; if (k === 'taco') return 'banda';
     if (k === 'volea') return hay(/c[oó]rner/i) && !hay(/rechaz|despej|rebot/i) ? 'esquina' : v === 'salido' || hay(/rechaz|despej|rebot|puños/i) ? 'despeje' : al(['banda', 'pelotazo', 'despeje']);
-    if (['gambeta', 'dos', 'pase'].includes(k)) return hay(/larg|pelotazo/i) ? 'pelotazo' : al(['robo', 'robo', 'pelotazo', 'pared']);
+    if (k === 'apila') return al(['robo', 'pared']); if (['gambeta', 'dos', 'pase'].includes(k)) return hay(/larg|pelotazo/i) ? 'pelotazo' : al(['robo', 'robo', 'pelotazo', 'pared']);
     if (v === 'quemarropa' || v === 'boca' || v === 'vacio' || v === 'linea' || hay(/rebote|travesaño/i)) return 'rebote'; if (hay(/pared|devuelve|devuelva/i)) return 'pared'; if (hay(/robaste|robás|la sacaste|presi/i)) return 'robo'; if (v === 'largo' || v === 'salido' || hay(/pelotazo|larga|espalda|pic[aá]s/i)) return 'pelotazo'; return al(['robo', 'pared', 'pared', 'pelotazo']);
   }
 };

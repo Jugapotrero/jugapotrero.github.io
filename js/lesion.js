@@ -25,10 +25,10 @@ const LES = {
   pasa() { if (S.les?.hoy) { S.les.hoy = 0; return; } if (S.me.les > 0) S.me.les--; },
   pone(L) { S.me.les = L.sem; S.les = { id: L.id, tot: L.sem, av: 0, q: 0, n: 0, plan: 'normal', nuevo: 1, hoy: 1, re: L.re || 0 }; S.recai = null; const yo = S.me.apo || S.me.ape; if (L.sem >= 4) postear('PotreroTV', L.sem > 12 ? `Lo peor: ${yo} se rompió los cruzados. Fuerza.` : `Parte médico: ${this.L[L.id].n.toLowerCase()} para ${yo}. ${this.t(L.sem)} afuera.`); },
   /* Chance de lesionarte al final del partido. La otra mitad del riesgo se reparte entre las jugadas */
-  final: P => ((P.ries || 0) + (P.est === 'aspero' ? .006 : 0) + .012 + Math.max(0, 32 - S.b.fis) / 260) * (P.vivo ? .5 : 1) + (S.recai?.r || 0) * (P.vivo ? .35 : .8),
+  final: P => ((P.ries || 0) + (P.est === 'aspero' ? .006 : 0) + .012 + Math.max(0, 32 - S.b.fis) / 260) * (P.vivo ? .5 : 1) * STAM.fisK(P) + (S.recai?.r || 0) * (P.vivo ? .35 : .8),
   toca(P, kind, r) {
-    P.vivo = 1; if (P.lesi || P.ro || P.ent || P.tanda || P.var === 2 || P.min > 88) return null; const co = ['gambeta', 'dos', 'quite', 'atajada'].includes(kind) || ['robada', 'falta', 'bloqueado'].includes(r.r);
-    return chance(.0015 + (co ? .003 : 0) + (P.est === 'aspero' ? .002 : 0) + Math.max(0, 32 - S.b.fis) / 1400 + (S.recai?.r || 0) * .12) ? this.sortea() : null;
+    P.vivo = 1; if (P.lesi || P.ro || P.ent || P.tanda || P.var === 2 || P.min > 88) return null; const co = ['gambeta', 'apila', 'dos', 'quite', 'atajada'].includes(kind) || ['robada', 'falta', 'bloqueado'].includes(r.r);
+    return chance((.0015 + (co ? .003 : 0) + (P.est === 'aspero' ? .002 : 0) + Math.max(0, 32 - S.b.fis) / 1400) * STAM.les(P) + (S.recai?.r || 0) * .12) ? this.sortea() : null;
   },
   OP: [['Pido el cambio', 'Levantás la mano. Es lo que diría tu mamá'], ['Sigo rengueando', 'Jugás peor y puede empeorar. O no ser nada'], ['El aerosol mágico', 'Frío, olor a mentol y mucha fe']],
   sale(P) { P.fuera = 1; P.out = P.min; P.ev = P.ev.filter(e => !['key', 'sit', 'sale', 'entra'].includes(e.k) || e.t < P.min); },

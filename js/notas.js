@@ -3,6 +3,7 @@
    a: lo que se arregló · n: lo nuevo */
 const NOTAS = {
   L: [
+    { v: '0.2', f: '28 de diciembre', n: ['Jugada nueva, la apilada: te salen tres y tenés que tocar ▲ cuando el aro se pone verde. Si los pasás a los tres, mano a mano con el arquero.', 'Sponsors con marcas reales: de tu provincia en las categorías de abajo, nacionales en Primera y multinacionales en Europa. También en los carteles de la cancha.', 'Stamina en el partido: elegís esfuerzo mínimo, medio o máximo, y eso cambia cuántas jugadas te tocan. Si te quedás sin aire, te sacan.', 'Bebidas energéticas: arrancás con diez, ganás una por gol y otra por ser la figura, y las comprás con las fichas que dan los partidos ganados y los títulos.'] },
     { v: '0.1.2', f: '28 de diciembre', n: ['Estas notas: cada vez que cambie algo, te lo contamos al abrir el juego.'] },
     { v: '0.1.1', f: '28 de diciembre', a: ['El entrenamiento “Ida y vuelta” se congelaba al pisar la primera línea. Ahora se juega entero.'] },
     { v: '0.1', f: '28 de diciembre', a: ['Si se corta la página en medio de la semana, seguís desde el último partido.', 'Ganar la primera fecha ya no te hace bajar puestos en la tabla.', 'La tanda de penales te dice de qué torneo es.'], n: ['Caídas con física: en las faltas, las barridas y cuando el arquero aterriza.', 'Luz nueva en el vestuario y en las tribunas.', 'El código para llevarte la carrera ahora entra en un WhatsApp.'] }

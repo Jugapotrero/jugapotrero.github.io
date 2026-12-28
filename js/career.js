@@ -3,10 +3,10 @@ let S = null;
 const PUESTO = {
   ARQ: { n: 'Arquero', g: 0, w: { def: .62, fis: .14, vel: .1, pas: .14 }, k: { atajada: 1 } },
   DEF: { n: 'Defensor', g: 1, w: { def: .48, fis: .18, vel: .14, pas: .14, gam: .02, rem: .04 }, k: { quite: 5, pase: 1.200, cabezazo: 1.200, tiro: .3, volea: .25, chilena: .05 } },
-  VOL: { n: 'Volante', g: 2, w: { pas: .3, def: .22, fis: .18, vel: .1, gam: .1, rem: .1 }, k: { pase: 4, quite: 2.500, tiro: 1.800, libre: .5, gambeta: .8, volea: .9, dos: .9 } },
-  ENG: { n: 'Enganche', g: 2, w: { pas: .33, gam: .25, rem: .2, vel: .1, fis: .08, def: .04 }, k: { pase: 4, tiro: 2, gambeta: 2, libre: 1, centro: .8, volea: .8, taco: .35, dos: 1.400 } },
-  EXT: { n: 'Extremo', g: 3, w: { vel: .27, gam: .3, rem: .2, pas: .15, fis: .06, def: .02 }, k: { gambeta: 3, centro: 2.500, tiro: 2, mano: 1, pase: .6, dos: 1.700, volea: .6, taco: .3, chilena: .1 } },
-  DEL: { n: 'Delantero', g: 3, w: { rem: .46, vel: .16, gam: .14, fis: .14, pas: .08, def: .02 }, k: { tiro: 3.500, mano: 1.100, cabezazo: 1.500, gambeta: 1, pase: .8, volea: 1.300, dos: 1, taco: .6, chilena: .35 } }
+  VOL: { n: 'Volante', g: 2, w: { pas: .3, def: .22, fis: .18, vel: .1, gam: .1, rem: .1 }, k: { pase: 4, quite: 2.500, tiro: 1.800, libre: .5, gambeta: .8, volea: .9, dos: .9, apila: .4 } },
+  ENG: { n: 'Enganche', g: 2, w: { pas: .33, gam: .25, rem: .2, vel: .1, fis: .08, def: .04 }, k: { pase: 4, tiro: 2, gambeta: 1.6, apila: 1.6, libre: 1, centro: .8, volea: .8, taco: .35, dos: 1.400 } },
+  EXT: { n: 'Extremo', g: 3, w: { vel: .27, gam: .3, rem: .2, pas: .15, fis: .06, def: .02 }, k: { gambeta: 2.300, apila: 1.800, centro: 2.500, tiro: 2, mano: 1, pase: .6, dos: 1.700, volea: .6, taco: .3, chilena: .1 } },
+  DEL: { n: 'Delantero', g: 3, w: { rem: .46, vel: .16, gam: .14, fis: .14, pas: .08, def: .02 }, k: { tiro: 3.500, mano: 1.100, cabezazo: 1.500, gambeta: .8, apila: 1.100, pase: .8, volea: 1.300, dos: 1, taco: .6, chilena: .35 } }
 };
 const ATR = { rem: 'Remate', pas: 'Pase', gam: 'Gambeta', vel: 'Velocidad', fis: 'Resistencia', def: 'Marca' };
 const atrN = a => a === 'def' && S?.me.pos === 'ARQ' ? 'Arco' : ATR[a];
@@ -127,7 +127,7 @@ const numeroLibre = () => ({ ARQ: pick([1, 12, 23]), DEF: pick([2, 3, 4, 6, 13])
 function renovacion() { const lg = lgOf(S.me.club), g = PUESTO[S.me.pos].g, q = squad(S.me.club).filter(p => p[1] === g).map(p => p[3]).sort((a, b) => b - a), d = ovr() - (q[[0, 2, 2, 1][g]] ?? 40); if (d < -9 && S.b.dt < 45) return null; const rol = d > 3.500 ? 'Figura' : d > .3 ? 'Titular' : 'Rotación'; return { i: S.me.club, wk: Math.round(Math.max(sueldoDe(lg, ovr()) * (1 + (S.b.hin - 50) / 250), sueldo() * .9) * (S.fl.objk === S.w.y ? 1.180 : 1)), an: ri(1, 3), rol, prima: Math.round(sueldoDe(lg, ovr()) * 2), gol: Math.round(sueldoDe(lg, ovr()) * .12), num: S.me.num, renueva: 1 }; }
 /* Pedir más, las cláusulas y el resto del mercado están en js/pases.js */
 
-/* ---------- Sponsors (marcas inventadas) ---------- */
+/* ---------- Sponsors: las marcas, según dónde jugás, están en js/sponsors.js ---------- */
 const MARCAS = [
   ['Rotisería Lo de Tito', 'Rotisería', 0, 0, 25], ['Kiosco 25 Horas', 'Kiosco', 3, 0, 32], ['Remises El Rayo', 'Transporte', 6, 0, 45], ['Gomería Hermanos Pérsico', 'Gomería', 5, 2, 42], ['Yerba La Porfiada', 'Yerba', 14, 0, 110], ['Botines Toperol', 'Botines', 12, 5, 130], ['Alfajores Doña Coca', 'Golosinas', 20, 4, 210], ['Fernet Compadrito', 'Bebidas', 26, 8, 330], ['Peluquería Fade Boys', 'Estética', 10, 12, 90], ['Ropa Esquina Sur', 'Indumentaria', 22, 18, 360], ['Celulares Tirá Señal', 'Telefonía', 32, 14, 620], ['Galletitas Recreo', 'Golosinas', 38, 5, 750], ['Supermercados Changuito', 'Consumo', 44, 8, 1100], ['Botines Zurda Pro', 'Botines', 48, 20, 1800], ['Perfume Vestuario Nº 5', 'Perfumería', 40, 42, 1700], ['Banco del Potrero', 'Banco', 55, 30, 2900], ['Autos Pampa Motors', 'Automotriz', 58, 48, 4200], ['Relojes Tiempo Extra', 'Relojería', 55, 66, 5200], ['Aerolínea Cóndor Azul', 'Aerolínea', 68, 45, 6500], ['Botines Rayo Mundial', 'Botines', 76, 40, 9800], ['Joyería Quilate', 'Joyería', 66, 80, 9000], ['Gaseosa Burbuja', 'Bebidas', 82, 50, 14000]
 ].map(([n, r, fam, luj, w]) => ({ n, r, fam, luj, w }));
