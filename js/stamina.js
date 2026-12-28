@@ -2,7 +2,7 @@
    Más esfuerzo, más situaciones; con poca, jugás peor; en cero, el DT te saca. Se recupera con bebidas (S.eb), que se ganan con goles y siendo
    figura o se compran con fichas (S.fic), que se ganan ganando. La plata no sirve para comprarlas. */
 const STAM = {
-  TOPE: 15, INI: 10, PRECIO: 3, POR: 2, SUBE: [60, 30], N: ['Mínimo', 'Medio', 'Máximo'],
+  TOPE: 15, INI: 10, GOL: .25, PRECIO: 3, POR: 2, SUBE: [60, 30], N: ['Mínimo', 'Medio', 'Máximo'],
   D: [['Te cuidás: menos jugadas y recuperás aire', 'Ritmo normal', 'Más jugadas, pero te fundís y te podés lesionar'], ['Te cuidás: reaccionás más lento', 'Ritmo normal', 'Más reflejos, pero te cansás más']],
   tiene() { S.eb ??= this.INI; S.fic ??= 0; return S.eb; },
   arranca(P) { if (!P.jugo) return; this.tiene(); P.sta = clamp(40 + S.b.fis * .620, 40, 100); P.esf = S.cfg.esf ?? 1; P.beb = 0; P.esA = [0, 0]; P.exs = 0; },
@@ -26,7 +26,7 @@ const STAM = {
   /* ---------- lo que se gana ---------- */
   suma(n) { this.tiene(); const a = S.eb; S.eb = Math.min(this.TOPE, a + n); return S.eb - a; },
   premio(P, d, o) {
-    if (!P.jugo) return; this.tiene(); const g = P.gm + (P.nt >= 8 ? 1 : 0), b = this.suma(g), f = d > 0 ? P.cla ? 2 : 1 : 0; S.fic += f; const L = []; if (f) L.push(f === 1 ? '1 ficha' : `${f} fichas`); if (b) L.push(b === 1 ? '1 bebida energética' : `${b} bebidas energéticas`); if (L.length) o.x.push(`Ganaste ${L.join(' y ')}.`); if (g > b) o.x.push(`No te entran más bebidas: el tope es ${this.TOPE}.`);
+    if (!P.jugo) return; this.tiene(); let g = P.nt >= 8 ? 1 : 0; for (let k = 0; k < P.gm; k++) if (chance(this.GOL)) g++; const b = this.suma(g), f = d > 0 ? P.cla ? 2 : 1 : 0; S.fic += f; const L = []; if (f) L.push(f === 1 ? '1 ficha' : `${f} fichas`); if (b) L.push(b === 1 ? '1 bebida energética' : `${b} bebidas energéticas`); if (L.length) o.x.push(`Ganaste ${L.join(' y ')}.`); if (g > b) o.x.push(`No te entran más bebidas: el tope es ${this.TOPE}.`);
   },
   titulo(n = 1) { this.tiene(); S.fic += 10 * n; return `${10 * n} fichas`; },
   compra() { this.tiene(); if (S.fic < this.PRECIO || S.eb >= this.TOPE) return false; S.fic -= this.PRECIO; S.eb++; return true; },
@@ -42,5 +42,5 @@ const STAM = {
   entreH(P) { if (P.sta === undefined || P.in >= 46) return ''; const v = Math.round(P.sta); return `<div class="pn sta-e" id="staE"><div class="sta" data-n="${v < 20 ? 'r' : v < 45 ? 'a' : 'v'}"><div class="sta-b"><span>Stamina</span><i><em style="transform:scaleX(${v / 100})"></em></i><b class="num">${v}</b></div></div><button class="bt ${this.puede(P) ? 'pri' : ''}" data-tom ${this.puede(P) ? '' : 'disabled'}>${this.LATA}${!S.eb ? 'No te quedan bebidas' : P.beb >= this.POR ? 'Ya tomaste dos' : v >= 99 ? 'Estás entero' : `Tomar una bebida · quedan ${S.eb}`}</button></div>`; },
   entreA(P, d) { const x = $('[data-tom]', d); if (x) x.onclick = () => { if (!this.toma(P)) return; $('#staE', d).outerHTML = this.entreH(P); this.entreA(P, d); }; },
   /* En Vida */
-  tienda() { this.tiene(); const p = S.fic >= this.PRECIO && S.eb < this.TOPE; return `<section><h2>Bebidas energéticas</h2><div class="pn sta-t"><div class="num3"><div><b class="num">${S.eb}<small style="font-size:.5em">/${this.TOPE}</small></b><span>Bebidas</span></div><div><b class="num">${S.fic}</b><span>${S.fic === 1 ? 'Ficha' : 'Fichas'}</span></div></div><button class="bt ${p ? 'pri' : ''}" id="ebC" ${p ? '' : 'disabled'}>${this.LATA}${S.eb >= this.TOPE ? 'No te entran más' : `Comprar una · ${this.PRECIO} fichas`}</button><p class="ch mut">Te llenan la stamina en el partido, hasta dos por vez. Ganás una por gol y una por ser la figura. Las fichas salen de ganar: 1 por partido, 2 si es clásico y 10 por título.</p></div></section>`; }
+  tienda() { this.tiene(); const p = S.fic >= this.PRECIO && S.eb < this.TOPE; return `<section><h2>Bebidas energéticas</h2><div class="pn sta-t"><div class="num3"><div><b class="num">${S.eb}<small style="font-size:.5em">/${this.TOPE}</small></b><span>Bebidas</span></div><div><b class="num">${S.fic}</b><span>${S.fic === 1 ? 'Ficha' : 'Fichas'}</span></div></div><button class="bt ${p ? 'pri' : ''}" id="ebC" ${p ? '' : 'disabled'}>${this.LATA}${S.eb >= this.TOPE ? 'No te entran más' : `Comprar una · ${this.PRECIO} fichas`}</button><p class="ch mut">Te llenan la stamina en el partido, hasta dos por vez. Ganás una por ser la figura, y cada gol tiene un 25 % de chances de darte otra. Las fichas salen de ganar: 1 por partido, 2 si es clásico y 10 por título.</p></div></section>`; }
 };
