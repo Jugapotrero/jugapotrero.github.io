@@ -15,14 +15,14 @@ class Jugada {
     this.cv = cv; this.c = cv.getContext('2d'); this.sp = sp; this.cb = cb; this.t = 0; this.orb = { a: 0, p: 0 }; this.cd = null; this.pid = null; this.fase = 'intro'; this.vivo = true; this.msg = ''; this.part = [];
     this.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.gente = Array.from({ length: 1100 }, () => [Math.random() * 76 - 38, Math.random(), Math.random(), Math.random() * 6]);
-    this.on = {}; for (const [e, f] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'cancel']]) { this.on[e] = ev => { if (e === 'pointerdown') { if (this.pid !== null && this.pid !== ev.pointerId) this.cancel(); this.pid = ev.pointerId; } else if (this.pid !== null && this.pid !== ev.pointerId) return; else if (e !== 'pointermove') this.pid = null; const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * this.W / (r.width || this.W), y = (ev.clientY - r.top) * this.H / (r.height || this.H); if (e === 'pointerdown') { try { cv.setPointerCapture(ev.pointerId); } catch { } SND.init(); } ev.preventDefault(); if (this.ant) { if (e === 'pointerdown') this.ant.salta(); return; } this[f]?.(x, y); }; cv.addEventListener(e, this.on[e]); }
+    this.on = {}; for (const [e, f] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'cancel']]) { this.on[e] = ev => { /* dónde está cada dedo, aunque mande otro */ const ds = this.ded ||= new Map(); if (e === 'pointerdown' || e === 'pointermove' && ds.has(ev.pointerId)) { const q = cv.getBoundingClientRect(); ds.set(ev.pointerId, [(ev.clientX - q.left) * this.W / (q.width || this.W), (ev.clientY - q.top) * this.H / (q.height || this.H)]); } else if (e !== 'pointermove') ds.delete(ev.pointerId); if (e === 'pointerdown') { if (this.pid !== null && this.pid !== ev.pointerId) this.cancel(); this.pid = ev.pointerId; } else if (this.pid !== null && this.pid !== ev.pointerId) return; else if (e !== 'pointermove') this.pid = null; const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * this.W / (r.width || this.W), y = (ev.clientY - r.top) * this.H / (r.height || this.H); if (e === 'pointerdown') { try { cv.setPointerCapture(ev.pointerId); } catch { } SND.init(); } ev.preventDefault(); if (this.ant) { if (e === 'pointerdown') this.ant.salta(); return; } this[f]?.(x, y); }; cv.addEventListener(e, this.on[e]); }
     this.kd = ev => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'Enter'].includes(ev.key)) { ev.preventDefault(); if (this.ant) return this.ant.salta(); this.key(ev.key); } }; addEventListener('keydown', this.kd);
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv); this.size(); this.armar(); /* Las que corren contra el reloj no arrancan hasta que apoyás el dedo */ this.te = 0; this.nace = performance.now(); this.espera = ['gamb', 'quite', 'ataja', 'qte'].includes(this.fase) && !['vel', 'fis'].includes(sp.ej) && !sp.i; if (typeof AYU !== 'undefined') AYU.toca(this);
     let l = performance.now(); const f = n => { if (!this.vivo) return; if (Jugada.pausa || this.p3 && T3.corte) { if (!Jugada.pausa) this.vuelve3(); l = n; requestAnimationFrame(f); return; } const d = clamp((n - l) / 1000, 0, .05); l = n; if (this.ant) { this.ant.paso(d); requestAnimationFrame(f); return; } if (this.espera) { this.te += d; this.dt = this.ds = d; this.dibujar(); requestAnimationFrame(f); return; } this.t += d; this.paso(d); if (this.vivo) { this.dibujar(); requestAnimationFrame(f); } }; requestAnimationFrame(f);
   }
   size() { const d = Math.min(2, devicePixelRatio || 1), r = this.cv; /* sin las animaciones: mientras la jugada entra agrandada, el rectángulo en pantalla mide de más */ this.W = Math.max(200, r.clientWidth); this.H = Math.max(200, r.clientHeight); this.cv.width = this.W * d; this.cv.height = this.H * d; this.c.setTransform(d, 0, 0, d, 0, 0); if (this.cam) this.camara(...this.camA); }
   vuelve3() { const c = this.c; c.fillStyle = '#0c1118'; c.fillRect(0, 0, this.W, this.H); c.fillStyle = '#f2efe4'; c.textAlign = 'center'; c.font = '800 24px "Big Shoulders",sans-serif'; c.fillText('Volviendo a la cancha…', this.W / 2, this.H / 2); }
-  fin(r) { if (!this.vivo) return; this.ant = null; if (this.sp.v === 'olimpico') r.oli = 1; this.vivo = false; this.ay?.saca(); this.ay = null; this.ro.disconnect(); removeEventListener('keydown', this.kd); for (const e in this.on) this.cv.removeEventListener(e, this.on[e]); this.cb(r); }
+  fin(r) { if (!this.vivo) return; this.ant = null; if (this.kU) AMAG.teclas(this, 0); if (this.sp.v === 'olimpico') r.oli = 1; this.vivo = false; this.ay?.saca(); this.ay = null; this.ro.disconnect(); removeEventListener('keydown', this.kd); for (const e in this.on) this.cv.removeEventListener(e, this.on[e]); this.cb(r); }
 
   /* ---------- cámara ---------- */
   camara(x, y, z, tx, ty, pit, zoom = 1) {
@@ -101,20 +101,21 @@ class Jugada {
   /* Arranca la jugada que estaba esperando. Ese mismo toque ya maneja al jugador */
   larga() { if (!this.espera) return false; if (this.ay) return true; if (performance.now() - this.nace < 350) return true; this.espera = false; this.largo = this.t; SND.toca(); vib(15); return false; }
   down(x, y) {
-    if (this.larga()) return;
+    if (this.larga()) return; if (this.fase === 'uno') return this.palanca(x, y, 0);
     if (this.fase === 'apunta') { if (this.enBola(x, y)) this.drag = { x0: x, y0: y, x, y }; else this.cd = { x, y, m: 0 }; } else if (this.fase === 'toque') { if (!this.tocar(x, y)) this.cd = { x, y, m: 0 }; } else if (this.fase === 'vuela') this.cd = { x, y, m: 0 };
     else if (this.fase === 'gamb') { if (this.mate && this.enPase(x, y)) return this.pasa(); this.fz = { x, y }; } else if (this.fase === 'quite') this.meter(); else if (this.fase === 'ataja') this.mano(x, y); else if (this.fase === 'qte') this.toqueQ();
   }
-  move(x, y) { if (this.fase === 'ataja' && this.espera) return; const k = this.cd; if (k) { const dx = x - k.x, dy = y - k.y; k.m += Math.hypot(dx, dy); k.x = x; k.y = y; if (k.m > 6) { this.gira(dx, dy); if (k.m > 60) camUsada(1); } } if (this.drag) { this.drag.x = x; this.drag.y = y; } if (this.fase === 'ataja') this.mano(x, y); if (this.fz) this.fz = { x, y }; }
+  move(x, y) { if (this.fase === 'uno') return this.palanca(x, y, 1); if (this.fase === 'ataja' && this.espera) return; const k = this.cd; if (k) { const dx = x - k.x, dy = y - k.y; k.m += Math.hypot(dx, dy); k.x = x; k.y = y; if (k.m > 6) { this.gira(dx, dy); if (k.m > 60) camUsada(1); } } if (this.drag) { this.drag.x = x; this.drag.y = y; } if (this.fase === 'ataja') this.mano(x, y); if (this.fz) this.fz = { x, y }; }
   up(x, y) {
+    if (this.fase === 'uno') return this.palanca(x, y, 2);
     if (this.cd) { const k = this.cd; this.cd = null; if (k.m < 10) this.toque1(); return; }
     this.fz = null; if (!this.drag) return; this.drag.x = x; this.drag.y = y; const a = this.apuntar(); this.drag = null; if (!a || a.p < .1) return;
     this.tiro = a; if (this.aire) { this.fase = 'toque'; this.t0 = this.t; this.sinPunto = 1; } else { this.fase = 'toque'; this.t0 = this.t; }
   }
-  cancel() { this.drag = null; this.fz = null; this.cd = null; }
+  cancel() { if (this.duo && !this.duo.te) { this.duo.o = this.duo.pt = this.duo.ve = null; this.duo.st = [0, 0]; } this.drag = null; this.fz = null; this.cd = null; }
   /* Toque corto sin arrastrar (en 3D saltea el festejo o la repetición) */
   toque1() { }
-  key(k) { if (this.ay) return k.startsWith('Arrow') ? 0 : this.ay.sigue(); if (this.espera) { this.larga(); return; } if (this.fase === 'qte') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') this.toqueQ(); return; } if (k === 'ArrowUp') return; if (this.fase === 'gamb' && k.startsWith('Arrow')) { this.kx = k === 'ArrowLeft' ? -1 : 1; this.kt = this.t + .22; } if (this.mate && (k === ' ' || k === 'Enter')) return this.pasa(); if ((k === ' ' || k === 'Enter') && this.fase === 'quite') this.meter(); if ((k === ' ' || k === 'Enter') && this.fase === 'toque') this.tocar(this.W / 2, this.bola().y + this.bola().r * .3); }
+  key(k) { if (this.ay) return k.startsWith('Arrow') ? 0 : this.ay.sigue(); if (this.espera) { this.larga(); return; } if (this.fase === 'uno') return; if (this.fase === 'qte') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') this.toqueQ(); return; } if (k === 'ArrowUp') return; if (this.fase === 'gamb' && k.startsWith('Arrow')) { this.kx = k === 'ArrowLeft' ? -1 : 1; this.kt = this.t + .22; } if (this.mate && (k === ' ' || k === 'Enter')) return this.pasa(); if ((k === ' ' || k === 'Enter') && this.fase === 'quite') this.meter(); if ((k === ' ' || k === 'Enter') && this.fase === 'toque') this.tocar(this.W / 2, this.bola().y + this.bola().r * .3); }
   apuntar() { const d = this.drag, dx = d.x0 - d.x, dy = d.y0 - d.y, l = Math.hypot(dx, dy); if (l < 8) return null; const o = this.pun, b = this.pr(o.x, o.y, 0), g = this.suelo(b.x + dx / l * 30, b.y + dy / l * 30), vx = g.x - o.x, vy = g.y - o.y, m = Math.hypot(vx, vy) || 1; return { ux: vx / m, uy: vy / m, p: clamp(l / (Math.min(this.W, this.H) * .36), 0, 1) }; }
   /* En estas el lugar del golpe no se elige: solo dirección y momento */
   get aire() { return ['cabezazo', 'chilena', 'taco'].includes(this.sp.k); }
@@ -217,7 +218,7 @@ class Jugada {
   /* Encarar: llevás la pelota con el dedo desde la mitad de la cancha hasta el área. Los rivales salen a cortarte y se tiran */
   armarGambeta() {
     const d = this.sp.d, n = d > .62 ? 4 : 3; this.objetivo = 'Encará hasta la línea verde'; this.fase = 'gamb'; this.mx = rnd(-7, 7); this.my = 45; this.vx = 0; this.vy = -3; this.hx = 0; this.hy = -1; this.df = [];
-    for (let i = 0; i < n; i++) this.df.push({ e: 'd', x: clamp(this.mx * .5 + rnd(-5.500, 5.500), -11, 11), y: 36 - i * 15 / (n - 1) + rnd(-1, 1), vx: 0, vy: 0, n: [5, 2, 6, 3][i], st: 'va', t: 0, en: 0 }); this.arq0 = { e: 'g', n: 1 }; if (this.sp.fig?.pos === 'DEF') this.df[1].fig = this.sp.fig; this.varia(); this.camGamb();
+    for (let i = 0; i < n; i++) this.df.push({ e: 'd', x: clamp(this.mx * .5 + rnd(-5.500, 5.500), -11, 11), y: 36 - i * 15 / (n - 1) + rnd(-1, 1), vx: 0, vy: 0, n: [5, 2, 6, 3][i], st: 'va', t: 0, en: 0 }); this.arq0 = { e: 'g', n: 1 }; if (this.sp.fig?.pos === 'DEF') this.df[1].fig = this.sp.fig; this.varia(); /* con el primero y con el último se define uno a uno */ if (!this.sp.ej) for (const a of [this.df[0], this.df[this.df.length - 1]]) if (a) a.uno = 1; this.camGamb();
   }
   varia() { const V = VARI.de(this.sp); if (V?.m) { V.m(this); this.objetivo = V.n; } }
   camGamb() { this.arriba(this.mx * .75, this.my - 7, 0, -1, 24, 28); }
@@ -230,7 +231,7 @@ class Jugada {
   corre(d) {
     const s = this.sp, fin = this.llego || this.per, v = this.mueve(d, fin);
     for (const a of this.df) {
-      const ex = this.mx - a.x, ey = this.my - a.y, di = Math.hypot(ex, ey), pas = this.my < a.y - .8; a.t -= d; let tx = 0, ty = 0, vd = 4.500 + s.d * 1.500 + (a.fig ? .45 * a.fig.f : 0), ac = 9 + s.d * 5; a.en = Math.max(0, a.en - d);
+      const ex = this.mx - a.x, ey = this.my - a.y, di = Math.hypot(ex, ey), pas = this.my < a.y - .8; a.t -= d; if (a.uno && !a.u1 && !fin && !this.tcam && a.st === 'va' && di < 6.300 && ey > 2.200 && Math.abs(ex) < 4.600 && this.my > 18.500 && !this.df.some(q => q !== a && q.st === 'barre' && Math.hypot(q.x - this.mx, q.y - this.my) < 4)) return this.encaraU(a); let tx = 0, ty = 0, vd = 4.500 + s.d * 1.500 + (a.fig ? .45 * a.fig.f : 0), ac = 9 + s.d * 5; a.en = Math.max(0, a.en - d);
       if (fin) { a.vx *= 1 - 4 * d; a.vy *= 1 - 4 * d; a.x += a.vx * d; a.y += a.vy * d; continue; }
       if (a.st === 'barre') { if (a.t <= 0) { a.st = 'cae'; a.t = 1.150; if (!a.ole) { a.ole = 1; this.pasados = (this.pasados || 0) + 1; this.ole = this.t; } } }
       else if (a.st === 'cae') { a.vx *= 1 - 6 * d; a.vy *= 1 - 6 * d; if (a.t <= 0) { a.st = 'va'; a.en = .8; } }
@@ -241,9 +242,9 @@ class Jugada {
       }
       a.x += a.vx * d; a.y += a.vy * d; const d2 = Math.hypot(this.mx - a.x, this.my - a.y); if (a.st !== 'cae' && d2 < (a.st === 'barre' ? .82 : .72)) { this.per = this.t; this.msg = 'Te la sacaron'; this.bueno = 0; SND.kick(.3); SND.uh(); }
     }
-    if (!fin && !this.per) { if (this.my <= 17) { this.llego = this.t; this.msg = '¡Llegaste al área!'; this.bueno = 1; SND.aplauso(.7); } else if (this.t > 14) { this.per = this.t; this.msg = 'Te cerraron el paso'; this.bueno = 0; SND.uh(); } }
+    if (!fin && !this.per) { if (this.my <= 17) { this.llego = this.t; this.msg = '¡Llegaste al área!'; this.bueno = 1; SND.aplauso(.7); } else if (this.t > 14 + (this.tu || 0)) { this.per = this.t; this.msg = 'Te cerraron el paso'; this.bueno = 0; SND.uh(); } }
     const paso = Math.floor(this.t * 2.600); if (paso !== this.tp && v > 2 && !this.per) { this.tp = paso; SND.bote(.15); }
-    if (this.per && this.t - this.per > this.dura3(1.300)) return this.fin({ r: 'gambetaMal' }); if (this.llego && this.t - this.llego > .9) return this.fin({ r: 'gambeta' }); this.camGamb();
+    if (this.per && this.t - this.per > this.dura3(1.300)) return this.fin({ r: 'gambetaMal' }); if (this.llego && this.t - this.llego > .9) return this.fin({ r: 'gambeta', am: this.amL }); this.camGamb();
   }
   /* ---------- dos contra uno ---------- */
   /* Salís de contra con un compañero al lado y un solo defensor. Se la das cuando el tipo te sale, o te la jugás solo */
@@ -321,7 +322,7 @@ class Jugada {
       if (r.palo && tt >= r.palo.t && !this.sPalo) { this.sPalo = 1; SND.palo(); this.p3?.est.redes[0].sacude(); } if (this.red0 !== undefined && tt >= this.red0 && !this.sRed && (!r.a || r.sig || r.reb)) { this.sRed = 1; SND.red(); }
       if (this.sal && this.t - this.t2 > (this.bueno ? 1.900 : 1.350)) this.cierre();
     }
-    if (this.fase === 'qte') { this.pasoQ(d); if (!this.vivo) return; }
+    if (this.fase === 'qte') { this.pasoQ(d); if (!this.vivo) return; } if (this.fase === 'uno') { this.pasoU(d); return; }
     if (this.fase === 'gamb') { this.mate ? this.correDos(d) : this.corre(d); if (!this.vivo) return; }
     if (this.fase === 'quite') { this.D = Math.max(1.500, 9 - this.t * 1.750); this.rx = Math.sin(this.t * 2.100) * 1.300; if (this.t > 5.200) { this.fase = 'quiteFin'; this.t0 = this.t; this.qr = 'paso'; this.msg = 'Te pasó de largo'; this.bueno = 0; } }
     if (this.fase === 'quiteFin' && this.t - this.t0 > this.dura3(1.200)) this.fin({ r: this.qr });
@@ -343,11 +344,11 @@ class Jugada {
     this.hud();
   }
   lista() {
-    if (this.fase === 'qte') return this.listaQ(); const D = [];
+    if (this.fase === 'qte') return this.listaQ(); if (this.fase === 'uno') return this.listaU(); const D = [];
     if (this.fase === 'gamb') {
       if (this.mate) { const m = this.mate; D.push({ id: m, x: m.x, y: m.y, k: this.sp.kit, n: m.n, run: 1, tm: 1, st: 'va', pat: m.pat }); }
       for (const a of this.df) D.push({ id: a, x: a.x, y: a.y, k: this.sp.rk, n: a.n, run: a.st === 'va', frente: 1, caido: a.st === 'va' ? 0 : a.st === 'barre' ? .75 : .9, st: a.st, ux: a.ux, uy: a.uy }); D.push({ id: this.arq0, x: this.mx * .12, y: .9, k: this.sp.gk, n: 1, gk: 1, frente: 1 }); D.push({ id: 'yo', x: this.mx, y: this.my, k: this.sp.kit, n: this.sp.num, run: !this.per, yo: 1 });
-      if (this.ps) { /* la pelota ya salió: la lleva el pase */ } else if (this.per) { this.pp ||= { x: this.pel.x, y: this.pel.y }; const u = this.t - this.per; this.pel = { x: this.pp.x - this.hy * u * (3 - u), y: this.pp.y + this.hx * u * (3 - u), z: .11 }; } else { const o = .85 + .5 * Math.abs(Math.sin(this.t * 8)); this.pel = { x: this.mx + this.hx * o, y: this.my + this.hy * o, z: .11 }; }
+      if (this.ps) { /* la pelota ya salió: la lleva el pase */ } else if (this.per) { this.pp ||= { x: this.pel.x, y: this.pel.y }; const u = this.t - this.per; this.pel = { x: this.pp.x - this.hy * u * (3 - u), y: this.pp.y + this.hx * u * (3 - u), z: .11 }; } else { const o = .85 + .5 * Math.abs(Math.sin(this.t * 8)); this.pel = { x: this.mx + this.hx * o, y: this.my + this.hy * o, z: .11 }; const q = this.pelV, u = q ? (this.t - q.t) / .35 : 1; /* al salir de un uno a uno la pelota sigue desde donde quedó */ if (u < 1) { this.pel.x = lerp(this.mx + q.x, this.pel.x, u); this.pel.y = lerp(this.my + q.y, this.pel.y, u); } }
     }
     else if (this.fase.startsWith('quite')) { const f = this.fase === 'quiteFin', u = f ? this.t - this.t0 : 0, y0 = this.qy; const paso = f && this.qr === 'paso'; D.push({ id: 'rv', x: this.rx + (paso ? u * 3 : 0), y: y0 - this.D + (paso || !f ? u * 5 : 0), k: this.sp.rk, n: 10, run: !f || paso, caido: f && this.qr === 'falta' ? Math.min(1, u * 4) : 0, frente: 1 }); D.push({ id: 'yo', x: this.rx * .5 + 1.300 * (f ? 1 - Math.min(1, u * 3) : 1), y: y0, k: this.sp.kit, n: this.sp.num, yo: 1, run: !f, lean: f ? .5 : 0 }); const esc = this.curQ(); this.pel = f && this.qr === 'quite' ? { x: this.rx * .7 + .5, y: y0 - 1, z: .11 } : f && this.qr === 'lateral' ? { x: this.rx + u * (13 - u * 3.500), y: y0 - this.D + 1, z: .11 } : { x: this.rx + (paso ? u * 3 : 0), y: y0 - this.D + .5 + (1 - Math.min(1, Math.abs(esc - this.bc) * 3)) * 1.300 + (paso ? u * 5 : 0), z: .11 }; }
     else {
@@ -448,10 +449,10 @@ class Jugada {
     if (this.fase === 'toque') { const b = this.bola(), b0 = this.bola0(), k = this.anillo(); if (!this.p3) { c.fillStyle = 'rgba(10,12,16,.45)'; c.fillRect(0, b0.y - b0.r * 1.900, W, H); } if (pateo() < 3) this.cartel('Tocá la pelota cuando el aro la rodee', this.sinPunto ? 30 : Math.max(20, b0.y - b0.r * 2.300)); if (!this.p3) this.bal(b.x, b.y, b.r, this.quieta ? 0 : this.uT() * 9 * (this.sp.k === 'tiro' ? -this.lc : 1)); { const ok = Math.abs(k - 1) < .14, R = b.r * Math.max(.4, k), u = clamp((2.200 - k) / 1.100, 0, 1), col = ok ? '125,255,106' : k < 1 ? '255,110,84' : `255,${Math.round(lerp(255, 224, u))},${Math.round(lerp(255, 74, u))}`; c.save(); c.lineWidth = 2.500; c.strokeStyle = 'rgba(255,255,255,.55)'; c.setLineDash([7, 7]); c.beginPath(); c.arc(b.x, b.y, b.r * 1.040, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 11; c.strokeStyle = `rgba(${col},.22)`; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.lineWidth = ok ? 6 : 4; c.strokeStyle = `rgba(${col},1)`; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.restore(); } }
     if (this.fase === 'vuela' && !this.rep) { if (!this.p3) this.estela((x, y, z, k) => { const q = this.alto ? this.pr(x + this.sube[0] * z * .7, y + this.sube[1] * z * .7, 0) : this.pr(x, y, z); c.fillStyle = `rgba(255,255,255,${(.5 * k).toFixed(2)})`; c.beginPath(); c.arc(q.x, q.y, Math.max(1.500, q.s * .1 * k), 0, 7); c.fill(); }); const v = this.aviso1; if (v && !this.msg && this.t - v.t < 1.400) { this.cartel(v.s, 30); this.dedo(1 - Math.max(0, this.t - v.t - 1)); } }
     if (this.fase === 'gamb') {
-      if (this.mate && !this.msg) this.botonPase(); if (!this.ps && !this.vo3) this.meta(); if (this.fz && !this.msg) { c.strokeStyle = 'rgba(255,224,74,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(this.fz.x, this.fz.y, 24 + Math.sin(this.t * 9) * 3, 0, 7); c.stroke(); }
-      if (!this.msg && !this.ps) { this.cartel(this.objetivo, 30); if (this.ole && this.t - this.ole < .8) this.cartel('¡Ole!', H * .3, 1, '#ffe04a'); else if (this.t < 3.500 || !this.fz && !(this.kt > this.t)) this.cartel(`Mantené apretado: corre hacia ${DEDO}`, this.mate ? 62 : H - 18); }
+      if (this.mate && !this.msg) this.botonPase(); if (!this.ps && !this.vo3 && !this.tcam) this.meta(); if (this.fz && !this.msg) { c.strokeStyle = 'rgba(255,224,74,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(this.fz.x, this.fz.y, 24 + Math.sin(this.t * 9) * 3, 0, 7); c.stroke(); }
+      if (!this.msg && !this.ps) { this.cartel(this.objetivo, 30); if (this.ole && this.t - this.ole < .8) this.cartel(this.oleT?.t === this.ole ? this.oleT.s : '¡Ole!', H * .3, 1, '#ffe04a'); else if (this.t < 3.500 || !this.fz && !(this.kt > this.t)) this.cartel(`Mantené apretado: corre hacia ${DEDO}`, this.mate ? 62 : H - 18); }
     }
-    if (this.fase === 'qte') this.hudQ();
+    if (this.fase === 'qte') this.hudQ(); if (this.fase === 'uno') this.hudU();
     if (this.fase === 'quite') { this.cartel(this.objetivo, 30); const w = Math.min(420, W - 40), x = W / 2 - w / 2, y = H - 54; c.fillStyle = '#b3302a'; c.fillRect(x, y, w, 26); c.fillStyle = '#e0a92c'; c.fillRect(x + w * clamp(this.bc - this.bw * .95, 0, 1), y, w * this.bw * 1.900, 26); c.fillStyle = '#35a852'; c.fillRect(x + w * (this.bc - this.bw / 2), y, w * this.bw, 26); c.fillStyle = '#fff'; c.fillRect(x + w * this.curQ() - 3, y - 7, 6, 40); c.strokeStyle = '#111'; c.lineWidth = 1; c.strokeRect(x + w * this.curQ() - 3, y - 7, 6, 40); }
     if (this.fase === 'ataja' && !this.sal) { this.cartel(this.objetivo, 30); this.senal(); } if (this.msg) this.sal && ['gol', 'asist'].includes(this.sal.r) && !this.sal.reb ? this.rotulo() : this.cartel(this.msg, H * (this.fase === 'ataja' ? .17 : .3), 1, this.bueno ? '#ffe04a' : '#fff');
   }
