@@ -20,7 +20,7 @@ const REPRE = {
   agencia: { n: 'Agencia Doble Cinco', com: .1, q: 1, d: 'Prolijos y con corbata. Negocian mejores sueldos.', wage: 1.150, min: 58 }
 };
 const ovrDe = (a, pos) => { const w = PUESTO[pos].w; let t = 0; for (const k in w) t += a[k] * w[k]; return t; };
-const ovr = () => ovrDe(S.me.at, S.me.pos);
+const ovr = () => ovrDe(S.me.at, S.me.pos) - PUES.quita();
 const edad = () => S.w.y - S.me.nac;
 /* Cuanto más alta la barra, más cuesta subirla (menos el físico, que es descanso puro) */
 const suma = (b, v) => { if (v > 0 && b !== 'fis') v *= clamp(1.300 - S.b[b] / 95, .1, 1); S.b[b] = clamp(S.b[b] + v); };
@@ -161,6 +161,6 @@ function cerrarSemana(jugo) {
   S.b.luj = lerp(S.b.luj, lujoBase(), .09); { const tope = [0, 100, 74, 56, 46, 36][nivel()]; S.b.fam = clamp(S.b.fam - .2 - S.b.fam * .016 - Math.max(0, S.b.fam - tope) * .07); }
   S.b.ves = lerp(S.b.ves, 48, .03); S.b.dt = lerp(S.b.dt, 50, .035); S.b.cab = lerp(S.b.cab, 52, .06); S.b.hin = lerp(S.b.hin, 45, .015);
   const niv = [0, 900000, 160000, 45000, 20000, 9000][nivel()]; S.seg += (niv * Math.pow(S.b.fam / 100, 1.700) * 3 - S.seg) * .035 + S.b.fam * 2; S.seg = Math.max(50, S.seg);
-  LES.pasa(); return L;
+  { const t = PUES.semana(jugo); if (t) L.push(t); } LES.pasa(); return L;
 }
 function fichaCierre() { const t = S.st.t; S.st.c.unshift({ y: S.w.y, club: S.me.club, lg: lgOf(S.me.club), ...t, ovr: Math.round(ovr()) }); S.st.t = cero(); }
