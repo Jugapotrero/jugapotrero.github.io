@@ -6,7 +6,7 @@ const EJER = {
   gam: { n: 'Slalom de conos', d: 'Mantené apretado y corré hacia tu dedo. Pasá entre cada par de conos, sin voltearlos y rápido. Son dos vueltas.', int: 2 },
   vel: { n: 'Pique de 40 metros', d: 'Tocá izquierda y derecha, una y una, lo más rápido que puedas (en la compu, con las flechas). Corrés dos veces contra el más ligero del plantel.', int: 2 },
   fis: { n: 'Ida y vuelta', d: 'Tocá la pantalla (o la barra espaciadora) justo cuando pisás la línea. Cada vuelta es más rápida y al tercer error se terminó.', int: 1 },
-  def: { n: 'Quites en serie', d: 'Cinco rivales te encaran, cada uno más rápido. Tocá cuando la marca pase por la zona verde.', int: 5 },
+  def: { n: 'Quites en serie', d: 'Cinco rivales te encaran, cada uno con más amagues. Mirá la pelota y mové el stick para donde salga.', int: 5 },
   arq: { n: 'Lluvia de remates', d: 'Cinco remates, cada uno más fuerte. Arrastrá al arquero hacia la pelota.', int: 5 }
 };
 const ENT = {
@@ -30,7 +30,7 @@ const ENT = {
 const conEjercicio = Base => class extends Base {
   /* ---------- escenarios ---------- */
   armar() {
-    const e = this.sp.ej; this.con = []; if (e === 'def' || e === 'arq') { super.armar(); const { i, nv } = this.sp; if (e === 'def') { this.objetivo = 'Tocá en la zona verde'; this.bw = .2 - i * .018 - nv * .011; this.vel = 1.300 - i * .09 - nv * .05; } else { this.objetivo = 'Arrastrá al arquero hacia la pelota'; } return; } this.at = []; this.gk = null; this.pel = { x: 0, y: 18, z: .11 }; this.lc = chance(.5) ? 1 : -1; this.est2 = null; this.bl = null; this['arma_' + e]();
+    const e = this.sp.ej; this.con = []; if (e === 'def' || e === 'arq') { super.armar(); const { i, nv } = this.sp; if (e === 'arq') this.objetivo = 'Arrastrá al arquero hacia la pelota'; return; } this.at = []; this.gk = null; this.pel = { x: 0, y: 18, z: .11 }; this.lc = chance(.5) ? 1 : -1; this.est2 = null; this.bl = null; this['arma_' + e]();
   }
   /* Deja lista la pelota y al que patea, igual que en una jugada del partido */
   listo(bx, by, ux, uy) { Object.assign(this.pel, { x: bx, y: by, z: .11 }); this.pun = { ...this.pel }; this.yo = { x: bx - ux * .7 + uy * .35, y: by - uy * .7 - ux * .35 }; this.fase = 'apunta'; this.drag = null; this.llega(); }

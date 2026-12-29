@@ -4,7 +4,7 @@ const SND = {
   init() {
     if (!this.on) return null;
     try {
-      if (!this.ctx) { const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)(), k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 4; k.release.value = .2; this.sal = c.createGain(); this.sal.gain.value = .9; this.sal.connect(k).connect(c.destination); this.abre(); document.addEventListener('visibilitychange', () => document.hidden ? c.suspend().catch(() => { }) : this.on && c.resume().catch(() => { })); }
+      if (!this.ctx) { const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)(), k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 4; k.release.value = .2; this.sal = c.createGain(); this.sal.gain.value = .9; this.sal.connect(k).connect(c.destination); this.fk = k; this.abre(); document.addEventListener('visibilitychange', () => document.hidden ? c.suspend().catch(() => { }) : this.on && c.resume().catch(() => { })); }
       if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume().catch(() => { });
     } catch { this.on = false; return null; } return this.ctx;
   },
