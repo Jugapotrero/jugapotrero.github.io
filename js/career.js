@@ -155,7 +155,7 @@ function cerrarSemana(jugo) {
   SELE.semana();
   GENTE.semana();
   const L = [], com = REPRE[S.me.repre].com, neto = sueldo() * (1 - com) * (CAP.soy() ? 1.080 : 1), sp = S.spo.reduce((a, s) => a + s.w, 0), g = gastos();
-  S.plata += neto + sp - g; if (S.plata < 0) { S.plata = 0; suma('cab', -5); L.push('Te quedaste sin plata y eso pesa en la cabeza.'); }
+  INV.semana(); S.plata += neto + sp - g; if (S.plata < 0) { S.plata = 0; suma('cab', -5); L.push('Te quedaste sin plata y eso pesa en la cabeza.'); }
   for (const s of [...S.spo]) { s.sem--; if (S.b.fam < s.fam || S.b.luj < s.luj) { s.mal++; if (s.mal >= 4) { S.spo.splice(S.spo.indexOf(s), 1); L.push(`${s.n} te bajó el contrato: tu ${S.b.fam < s.fam ? 'Fama' : 'Lujo'} no alcanza.`); continue; } if (s.mal === 2) L.push(`${s.n} avisa: si no subís ${S.b.fam < s.fam ? 'la Fama a ' + s.fam : 'el Lujo a ' + s.luj}, se van.`); } else s.mal = 0; if (s.sem <= 0) { S.spo.splice(S.spo.indexOf(s), 1); L.push(`Terminó el contrato con ${s.n}.`); } }
   suma('fis', (jugo ? 13 : 19) + (S.me.at.fis - 40) * .08 + (S.cosas.includes('gim') ? 4 : 0) - Math.max(0, edad() - 31) * .8);
   S.b.luj = lerp(S.b.luj, lujoBase(), .09); { const tope = [0, 100, 74, 56, 46, 36][nivel()]; S.b.fam = clamp(S.b.fam - .2 - S.b.fam * .016 - Math.max(0, S.b.fam - tope) * .07); }
