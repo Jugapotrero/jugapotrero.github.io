@@ -251,7 +251,7 @@ Object.assign(SITU, {
     const yo = S.me.ape, B = {}; for (const k in fx) if (k in S.b) B[k] = fx[k]; ENTRE.fx(P, B); if (fx.r) { const r = { r: fx.r, d: 9 }, q = P.g[1 - P.mio]; aplicarJugada(P, fx.r === 'gol' ? 'tiro' : fx.r === 'ataja' || fx.r === 'golEnContra' ? 'atajada' : fx.r === 'quite' || fx.r === 'paso' ? 'quite' : 'pase', r); if (fx.r === 'paso' && P.g[1 - P.mio] > q) L.push(`Y terminó en gol de ${P.R.nm}.`); }
     if (fx.gl) { P.g[P.mio]++; autorGol(P.Y.i); HIN.mueve(P, { r: 'asist' }, 'pase'); } if (fx.cr && chance(fx.cr)) { P.g[1 - P.mio]++; autorGol(P.R.i); HIN.mueve(P, { r: 'golEnContra' }, 'quite'); if (fx.cr < 1) L.push(`Y terminó en gol de ${P.R.nm}.`); }
     if (fx.am) { P.am++; if (P.am > 1) { P.ro = 1; P.nt -= 1; P.out = P.min; L.push(`Segunda amarilla: ¡expulsado ${yo}!`); } } if (fx.ro && !P.ro) { P.ro = 1; P.out = P.min; L.push(`Roja directa para ${yo}. Va al arco un suplente que todavía estaba masticando.`); } if (fx.nt) P.nt = clamp(P.nt + fx.nt, 1, 10); if (fx.bq) P.bq = (P.bq || 0) + fx.bq; if (fx.des) P.des = (P.des || 1) * fx.des; if (fx.hu && P.hu !== undefined) P.hu = clamp(P.hu + fx.hu);
-    if (fx.fin && !P.ro) { P.out = Math.min(P.out, P.min); for (const e of P.ev) if (e.k === 'key' && e.t >= P.min) e.k = 'no'; }
+    if (fx.fin && !P.ro) { P.out = Math.min(P.out, P.min); for (const e of P.ev) if (['key', 'sit', 'sale'].includes(e.k) && e.t >= P.min) e.k = 'no'; }
   },
   /* Reparte las situaciones sueltas al armar el partido */
   reparte(P, add) { if (!P.jugo) return; const a = Math.max(6, P.in + 3), b = Math.min(87, P.out - 2); if (b > a && chance(.55)) add(ri(a, b), { k: 'sit' }); },

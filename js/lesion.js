@@ -31,7 +31,8 @@ const LES = {
     return chance((.0015 + (co ? .003 : 0) + (P.est === 'aspero' ? .002 : 0) + Math.max(0, 32 - S.b.fis) / 1400) * STAM.les(P) + (S.recai?.r || 0) * .12) ? this.sortea() : null;
   },
   OP: [['Pido el cambio', 'Levantás la mano. Es lo que diría tu mamá'], ['Sigo rengueando', 'Jugás peor y puede empeorar. O no ser nada'], ['El aerosol mágico', 'Frío, olor a mentol y mucha fe']],
-  sale(P) { P.fuera = 1; P.out = P.min; P.ev = P.ev.filter(e => !['key', 'sit', 'sale', 'entra'].includes(e.k) || e.t < P.min); },
+  /* Se anulan, no se sacan de la lista: el reloj del partido la va leyendo por posición y si se corre se saltea goles o el final */
+  sale(P) { P.fuera = 1; P.out = P.min; for (const e of P.ev) if (['key', 'sit', 'sale', 'entra'].includes(e.k) && e.t >= P.min) e.k = 'no'; },
   elige(P, L, i) {
     const z = this.L[L.id].z; if (i === 1) { const x = RNG.next(); suma('hin', 3); suma('ves', 2); if (x < .22) return `Era un golpe. ${z[0].toUpperCase() + z.slice(1)} se despertó y seguís como si nada.`; P.bq = (P.bq || 0) - .16; L.sem = x < .62 ? L.sem : Math.min(26, Math.ceil(L.sem * 1.500)); P.lesi = L; return `Seguís en una pierna y media. La tribuna te aplaude y el médico se tapa la cara.`; }
     if (i === 2 && chance(.36)) { suma('fam', 1); return 'El aerosol funcionó. La ciencia no tiene respuestas, el utilero tampoco.'; } P.lesi = L; this.sale(P); return i === 2 ? 'El aerosol te dejó olor a mentol y la misma lesión. Te sacan en camilla.' : `Te agarrás ${z} y pedís el cambio. Salís entre aplausos.`;

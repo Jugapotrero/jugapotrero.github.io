@@ -7,7 +7,7 @@ const ENTRE = {
   mias: P => P.ev.filter(e => e.t > 45 && e.k === 'key'),
   tope: P => Math.min(89, P.out - 1),
   /* Agrega algo al segundo tiempo sin tocar lo que ya pasó */
-  mete(P, e) { P.ev.push(e); this.orden(P); }, saca(P, e) { P.ev.splice(P.ev.indexOf(e), 1); },
+  mete(P, e) { P.ev.push(e); this.orden(P); }, saca(P, e) { const i = P.ev.indexOf(e); if (i >= 0) P.ev.splice(i, 1); },
   orden(P) { const a = P.ev.filter(e => e.t <= 45), b = P.ev.filter(e => e.t > 45).sort((x, y) => x.t - y.t || (x.k === 'fin') - (y.k === 'fin')); P.ev.splice(0, P.ev.length, ...a, ...b); },
   clave(P, kind) { this.mete(P, { t: ri(48, Math.max(49, this.tope(P))), k: 'key', kind }); },
   dif: P => P.g[P.mio] - P.g[1 - P.mio],
