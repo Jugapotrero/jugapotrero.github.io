@@ -31,11 +31,13 @@ const SND = {
   lamento() { const k = .4 + .6 * this.tam; this.da('lamento', { g: .9 * k }); }, aplauso(g = .5) { this.da('aplauso', { g: g * (.4 + .6 * this.tam), v: this.az(.96, 1.040) }); },
   /* Murmullo de cancha durante el partido, con cantitos y bombos cada tanto. niv: categoría del local */
   cancha(niv, loc) { MUS.calla(); this.tam = [1, 1, .8, .58, .42, .34, .3][niv] ?? .3; this.loc = loc; this.amb = { n: .3 }; if (!this.init()) { this.amb = null; return; } this.ambiente(); clearTimeout(this.tc); this.tc = setTimeout(() => this.cantos(), 2500); },
-  ambiente() { const A = this.amb, b = this.b.amb, c = this.ctx; if (!A || A.s || !b) return; const s = A.s = c.createBufferSource(), g = A.g = c.createGain(), pad = Math.max(0, b.duration - 16); s.buffer = b; s.loop = true; s.loopStart = pad; s.loopEnd = b.duration; g.gain.value = 0; s.connect(g).connect(this.sal); s.start(0, pad + Math.random() * 10); this.animo(A.n); },
+  ambiente() { const A = this.amb, b = this.b.amb, c = this.ctx; if (!A || A.s || !b) return; const s = A.s = c.createBufferSource(), g = A.g = c.createGain(), pad = Math.max(0, b.duration - 16); s.buffer = b; s.loop = true; s.loopStart = pad; s.loopEnd = b.duration; g.gain.value = 0; const f = A.f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = A.hz || 20000; s.connect(f).connect(g).connect(this.sal); s.start(0, pad + Math.random() * 10); this.animo(A.n); },
   animo(n) { const A = this.amb; if (!A) return; A.n = n; if (A.g) A.g.gain.setTargetAtTime(n * this.tam, this.ctx.currentTime, .6); },
+  /* Tapa el murmullo como si se escuchara desde adentro: hz es hasta qué agudo pasa (20000, sin tapar) */
+  tapa(hz, s = .15) { const A = this.amb; if (!A) return; A.hz = hz; if (A.f) A.f.frequency.setTargetAtTime(hz, this.ctx.currentTime, s); },
   sube(k, s) { const A = this.amb; if (!A) return; const n = A.n; this.animo(Math.min(1, n * k)); setTimeout(() => this.amb === A && this.animo(n), s * 1000); },
-  cantos() { if (!this.amb) return; if (this.on && !document.hidden) this.da(Math.random() < .6 ? 'canto' : 'bombos', { g: .2 * this.tam, lp: 2600, p: this.az(-.5, .5) }); this.tc = setTimeout(() => this.cantos(), this.az(15, 30) * 1000); },
-  sale() { MUS.toca(); clearTimeout(this.tc); const A = this.amb; this.amb = null; if (A?.s) { A.g.gain.setTargetAtTime(0, this.ctx.currentTime, .35); A.s.stop(this.ctx.currentTime + 2); } },
+  cantos() { if (!this.amb) return; if (this.on && !document.hidden) this.da(Math.random() < .6 && !CANTOS.v ? 'canto' : 'bombos', { g: .2 * this.tam, lp: 2600, p: this.az(-.5, .5) }); this.tc = setTimeout(() => this.cantos(), this.az(15, 30) * 1000); },
+  sale() { MUS.toca(); clearTimeout(this.tc); CANTOS.corta(); const A = this.amb; this.amb = null; if (A?.s) { A.g.gain.setTargetAtTime(0, this.ctx.currentTime, .35); A.s.stop(this.ctx.currentTime + 2); } },
   /* ---------- menúes ---------- */
   tap() { this.da('toque', { g: .4 }); }, tick() { this.da('toque', { g: .28, v: 1.250 }); }, ok() { this.tap(); }, pasa() { this.da('pasa', { g: .3 }); }, toca() { this.da('elige', { g: .4 }); this.sube(1.500, 3); }, plata() { this.da('plata', { g: .7 }); }
 };

@@ -1,6 +1,6 @@
 /* Los sponsors, según dónde jugás. En las categorías de abajo, el comercio del barrio (inventado) y marcas de la provincia; en la Primera
    argentina, marcas nacionales; en el resto de Latinoamérica, las de cada país; en Europa, multinacionales. Los nombres son reales y van
-   escritos con letra común, sin logos: las ofertas son parte del juego. No hay casas de apuestas ni alcohol, porque se arranca con 17 años.
+   escritos con letra común en las ofertas; en los carteles, con su logo si hay uno libre (js/logos.js). No hay casas de apuestas ni alcohol, porque se arranca con 17 años.
    Cada una: nombre | rubro | nivel de 1 a 10 (cuánta fama pide y cuánto paga) | color del cartel. Un + en el nivel pide también lujo */
 const SPON = {
   FAM: [0, 4, 12, 20, 30, 40, 52, 62, 74, 84], LUJ: [0, 0, 2, 4, 8, 12, 18, 26, 34, 44], W: [30, 60, 130, 260, 520, 1000, 2200, 4600, 8500, 14000],
@@ -39,6 +39,6 @@ const SPON = {
   carteles(P) {
     const i = P.m.sel || P.ent ? -1 : P.E[0].i, R = semillaR((i + 2) * 7919 + S.w.y * 31), baraja = L => { const o = [...L]; for (let k = o.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)); [o[k], o[j]] = [o[j], o[k]]; } return o; }, C = ['#c62a26', '#1f4fa8', '#0f8a4a', '#14161a', '#f4c51d', '#5b2a86']; let L;
     if (i < 0) L = baraja(this.lista('m', this.MUNDO).filter(x => x.l > 5)); else { const nv = LG[lgOf(i)].cf ? 1 : LG[lgOf(i)].niv, su = window.MARCAS?.[i]?.[1], D = this.de(i).filter(x => nv > 2 ? x.l < 5 : nv === 2 ? x.l < 6 : true); L = baraja(D.filter((m, k) => D.findIndex(x => x.n === m.n) === k)); if (nv > 2) { /* primero las de la provincia, después el barrio */ const b = this.lista('b', this.BARRIO); L = [...L.filter(x => !b.includes(x)), ...L.filter(x => b.includes(x))]; } if (su && !this.NO.test(su)) { const y = L.find(x => x.n.toLowerCase() === su.toLowerCase()); L = [y || { n: su, c: C[i % 6] }, ...L.filter(x => x !== y)]; } if (!LG[lgOf(i)].cf && R() < .550) { /* los streamers siguen teniendo su cartel */ L.splice(1, 0, { n: 'La Cobra en vivo', c: '#0f8a4a' }); L.splice(5, 0, { n: 'Davoo Xeneize en vivo', c: '#1f4fa8' }); } }
-    const o = L.slice(0, 8); for (let k = 0; o.length < 8; k++) o.push(L[k % L.length]); return baraja(o).map((x, k) => [x.n.toUpperCase(), x.c || C[(k + Math.max(0, i)) % 6]]);
+    const o = L.slice(0, 8); for (let k = 0; o.length < 8; k++) o.push(L[k % L.length]); return LOGO.suma(baraja(o).map((x, k) => [x.n.toUpperCase(), x.c || C[(k + Math.max(0, i)) % 6]]));
   }
 };

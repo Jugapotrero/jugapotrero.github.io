@@ -1,5 +1,5 @@
 /* La tribuna reacciona a vos: arranca según la barra Hinchada y se mueve con cada jugada.
-   P.hu va de 0 (te silban) a 100 (te ovacionan). Todos los cantitos y los trapos son inventados */
+   P.hu va de 0 (te silban) a 100 (te ovacionan). Los cantitos del relato y los trapos que te dedican son inventados; los de cada club están en js/banderas.js y js/cantos.js */
 const HIN = {
   /* Cómo te reciben los de enfrente cuando jugás de visitante */
   hostil(P) { if (P.mio === 0 || P.neutral || P.R.i < 0) return 0; return S.fl.traidor === P.R.i ? 3 : S.exs?.includes(P.R.i) ? 2 : P.cla || S.b.fam > 65 ? 1 : 0; },

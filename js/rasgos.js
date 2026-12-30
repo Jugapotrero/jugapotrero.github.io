@@ -51,6 +51,10 @@ const RAS = {
   },
   /* Los tatuajes se dibujan sobre la zona de cada brazo en la piel. Una textura por combinación, compartida */
   tx: {},
+  /* La misma piel con piernas y brazos de tela oscura: con la ropa del mismo color parece un buzo y un pantalón largo (el DT) */
+  pantalon() {
+    if (this.tx.pan) return this.tx.pan; const g = J3.malla.cuerpo, uv = g.attributes.uv, si = g.attributes.skinIndex, ix = g.index, N = 512, J = J3.m.J, H = J.skins[0].joints.map((j, i) => /^(thigh|calf|foot|ball|upperarm|lowerarm|clavicle)/.test(J.nodes[j].name || '') ? i : -1).filter(i => i >= 0), tx = T3.tex(N, N, c => { c.drawImage(J3.tx.piel.image, 0, 0, N, N); c.fillStyle = c.strokeStyle = '#151b27'; c.lineWidth = 3; for (let k = 0; k < ix.count; k += 3) { const a = [0, 1, 2].map(j => ix.getX(k + j)); if (!a.every(i => H.includes(si.getX(i)) || H.includes(si.getY(i)))) continue; c.beginPath(); a.forEach((i, j) => c[j ? 'lineTo' : 'moveTo'](uv.getX(i) * N, uv.getY(i) * N)); c.closePath(); c.fill(); c.stroke(); } }, { an: 4 }); tx.flipY = false; tx.needsUpdate = true; return this.tx.pan = tx;
+  },
   piel(t) {
     if (!t) return J3.tx.piel; if (this.tx[t]) return this.tx[t]; const g = J3.malla.cuerpo, uv = g.attributes.uv, si = g.attributes.skinIndex, ix = g.index, N = 1024, R = semilla(40 + t), tx = T3.tex(N, N, c => {
       c.drawImage(J3.tx.piel.image, 0, 0, N, N); for (const [bit, H, z] of [[1, [10, 11], [.735, .350, .265, .275]], [2, [6, 7], [.735, .632, .265, .275]]]) {
