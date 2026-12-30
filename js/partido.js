@@ -37,7 +37,7 @@ function climaDe(m) {
 function prepPartido(m) {
   const sel = m.sel, mio = sel ? m.vis ? 1 : 0 : m.a === S.me.club ? 0 : 1, eq = i => ({ i, nm: cn(i), k: kit(i), str: S.w.str[i] });
   const P = { m, mio, E: sel ? (q => m.vis ? q.reverse() : q)([{ i: -1, nm: m.sub ? 'Argentina Sub-20' : 'Argentina', k: SELE.k(SELE.A), str: SELE.fz(SELE.A, m.sub) }, { i: -2, nm: m.sel[0], k: SELE.p(m.sel[0]) ? SELE.k(m.sel[0]) : m.sel[1], str: m.sel[2] }]) : [eq(m.a), eq(m.b)], g: [0, 0], min: 0, ev: [], log: [], conv: sel ? S.me.les ? { e: 'les', t: 'Lesionado' } : SELE.conv(m.sub) : convocatoria(), neutral: !!(sel ? m.neu : m.ko && m.c.ko.neutral), nt: 6.100, gm: 0, as: 0, am: 0, ro: 0, at: 0, q: 0, kn: 0, cla: sel ? !!m.cl : esClasico(m.a, m.b) };
-  /* si las camisetas se confunden, el visitante juega con la suplente */ if (typeof KIT !== 'undefined') P.E[1].k = KIT.visita(P.E[1].k, P.E[0].k);
+  /* si las camisetas se confunden, alguno juega con la suplente */ if (typeof UTILERO !== 'undefined') UTILERO.auto(P); else P.tit = P.E.map(e => e.k);
   P.clima = climaDe(m); P.R = P.E[1 - mio]; P.Y = P.E[mio]; SELE.act = sel ? m : null; RIV.arma(P); const ES = RIV.EST[P.est], e = P.conv.e, arq = S.me.pos === 'ARQ', in0 = e === 'tit' ? 0 : e === 'sup' ? ri(52, 76) : 999, out = 91; /* cuándo te sacan por cansancio lo decide la stamina */ P.in = in0; P.out = out; P.jugo = in0 < 90; STAM.arranca(P); P.cap = CAP.lleva(P);
   HIN.arranca(P); let [la, lb] = lambdas(P.E[0].str + gauss(0, 1.200), P.E[1].str + gauss(0, 1.200), P.neutral), L = [la, lb]; const parte = P.jugo ? (Math.min(90, out) - in0) / 90 : 0, dif = P.Y.str - P.R.str;
   if (!arq) { L[mio] *= 1 - .36 * parte; if (S.me.pos === 'DEF') L[1 - mio] *= 1 - .24 * parte; } else L[1 - mio] *= 1 - parte;
@@ -56,11 +56,10 @@ function autorGol(i) { if (i < 0) return SELE.nombre(i); const q = squad(i); if 
 function specJugada(P, kind) {
   const at = S.me.at[KATR[kind]] - PUES.quita(), riv = P.R.str, dd = (S.cfg.dif - 1) * .11; const lg = P.m.sel ? 1 : nivel(), k = P.Y.k;
   return RIV.jug(P, kind, {
-    k: kind, v: P.nx?.v || VARI.elige(kind), lado: P.nx?.lado, dif: S.cfg.dif, clima: P.clima, viento: VIENTO.para(P), min: P.min, nom: S.me.apo || S.me.ape, kit: k, rk: similares(k, P.R.k) ? ['l', lumi(P.R.k[1]) > 128 ? '1a1d26' : 'f2f2ee', P.R.k[2]] : P.R.k, gk: ['l', 'e9d53b', '222222'], gkm: ['l', '18a07a', 'ffffff'], num: S.me.num || 9, piel: S.me.piel, pelo: S.me.pelo, zur: S.me.zur ? 1 : 0, niv: lg, noche: (S.w.wk + (P.m.a || 0)) % 3 !== 0, lk: P.neutral ? null : P.E[0].k, pared: (P.m.sel ? P.E[0].nm : club(P.E[0].i)[F.city]).toUpperCase().slice(0, 18),
+    k: kind, v: P.nx?.v || VARI.elige(kind), lado: P.nx?.lado, dif: S.cfg.dif, clima: P.clima, viento: VIENTO.para(P), min: P.min, nom: S.me.apo || S.me.ape, kit: k, rk: UTILERO.mal(k, P.R.k) ? ['l', lumi(P.R.k[1]) > 128 ? '1a1d26' : 'f2f2ee', P.R.k[2]] : P.R.k, gk: ['l', 'e9d53b', '222222'], gkm: ['l', '18a07a', 'ffffff'], num: S.me.num || 9, piel: S.me.piel, pelo: S.me.pelo, zur: S.me.zur ? 1 : 0, niv: lg, noche: (S.w.wk + (P.m.a || 0)) % 3 !== 0, lk: P.neutral ? null : UTILERO.tit(P, 0), pared: (P.m.sel ? P.E[0].nm : club(P.E[0].i)[F.city]).toUpperCase().slice(0, 18),
     q: clamp(.52 + (P.nx?.q || 0) + (at - riv) / 38 + (S.b.cab - 50) / 420 + HIN.pulso(P) + STAM.q(P) - dd, .06, .97), d: clamp(.45 + (riv - at) / 45 + dd, .08, .95), kS: clamp(.5 + (riv - at) / 48 + dd, .1, .95), tm: P.Y.str, riv, calma: lerp(.86, 1.120, S.b.cab / 100)
   });
 }
-function similares(a, b) { if (typeof KIT !== 'undefined' && KIT.hay(a) && KIT.hay(b)) return KIT.confunde(a, b) > .55; const h = (x, y) => [0, 2, 4].reduce((s, i) => s + Math.abs(parseInt(x.slice(i, i + 2), 16) - parseInt(y.slice(i, i + 2), 16)), 0); return h(a[1], b[1]) < 130; }
 /* Resultado de una jugada → nota, goles, tarjetas. Devuelve texto y jugada encadenada */
 function aplicarJugada(P, kind, r) {
   HIN.mueve(P, r, kind);

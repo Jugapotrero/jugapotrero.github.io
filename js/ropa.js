@@ -17,8 +17,6 @@ const KIT = {
   tonos(i) { return this.guarda('t' + i, () => { const { b } = this.dato(i), m = new Map(); for (let y = 18; y < 56; y++) for (let x = 3; x < 35; x++) { const q = (y * this.W + x) * 4, k = b[q] >> 5 << 10 | b[q + 1] >> 5 << 5 | b[q + 2] >> 5, v = m.get(k) || [0, 0, 0, 0]; for (let j = 0; j < 3; j++) v[j] += b[q + j]; v[3]++; m.set(k, v); } const L = [...m.values()].sort((a, b) => b[3] - a[3]).map(v => [v[0] / v[3], v[1] / v[3], v[2] / v[3], v[3]]), hx = v => v.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join(''), z = L.find(v => v[3] > 40 && Math.abs(v[0] - L[0][0]) + Math.abs(v[1] - L[0][1]) + Math.abs(v[2] - L[0][2]) > 120); return [hx(L[0]), z ? hx(z) : lumi(hx(L[0])) > 140 ? '14161a' : 'ffffff']; }); },
   /* Cuánto se confunden dos camisetas, de 0 a 1: qué parte de una tiene los colores de la otra */
   confunde(a, b) { const h = k => { const c = [], pon = (r, g, z, n) => { const q = c.find(v => Math.abs(v[0] - r) + Math.abs(v[1] - g) + Math.abs(v[2] - z) < 110); if (q) q[3] += n; else c.push([r, g, z, n]); }, n = s => [0, 2, 4].map(j => parseInt(s.slice(j, j + 2), 16)); if (!this.hay(k)) { const f = k[0] === 'l' ? .9 : k[0] === 'b' || k[0] === 'f' || k[0] === 'w' ? .75 : .5; pon(...n(k[1]), f); pon(...n(k[2]), 1 - f); return c; } const { b } = this.dato(k.i); for (let y = 16; y < 56; y += 2) for (let x = 3; x < 35; x += 2) { const q = (y * this.W + x) * 4; pon(b[q], b[q + 1], b[q + 2], 1 / 320); } return c; }, A = h(a), B = h(b); let s = 0; for (const p of A) for (const q of B) if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 150) { const m = Math.min(p[3], q[3]); s += m; p[3] -= m; q[3] -= m; } return s; },
-  /* Con qué juega el visitante: la suya, o la suplente si se confunde con la del local */
-  visita(v, l) { try { const f = this.confunde(v, l); if (f < .5) return v; const s = this.suple(v); return s && this.confunde(s, l) < f - .15 ? s : v; } catch { return v; } },
   baja() { return this.dl ||= Promise.all(['camisetas', 'camisetas2', 'marcas', 'escudos'].map(n => new Promise(r => { const s = document.createElement('script'); s.src = `data/${n}.js`; s.onload = s.onerror = r; document.head.append(s); }))).then(() => { window.KITS = { ...window.KITS, ...window.KITS2 }; return ESC.trae(); }).then(() => { this.listo = 1; window.dispatchEvent(new Event('ropa')); }); },
   hay(k) { return k && k.i !== undefined && !!window.KITS?.[k.i]; },
   /* Distingue en las memorias de fotos y texturas a dos clubes con los mismos colores */
@@ -99,27 +97,22 @@ const KIT = {
 const ESC = {
   /* la suplente (5000 + club) lleva el mismo escudo que la titular */
   im: new Map(), mio: {}, hay: i => (i = KIT.club(i)) >= 0 && !!(ESC.mio[i] || window.ESCUDOS?.[i]), src: i => ESC.mio[i %= 5000] || 'data:image/webp;base64,' + window.ESCUDOS[i],
-  /* Escudos que carga cada uno desde su celular o su compu: quedan guardados solo ahí (IndexedDB) y tapan a los del juego */
+  /* Escudos que carga cada uno desde su celular o su compu (js/cargar.js): quedan guardados solo ahí (IndexedDB) y tapan a los del juego */
   bd() { return this._bd ||= new Promise((r, n) => { const q = indexedDB.open('potrero-escudos', 1); q.onupgradeneeded = () => q.result.createObjectStore('e'); q.onsuccess = () => r(q.result); q.onerror = () => n(q.error); }); },
   async trae() { try { const d = await Promise.race([this.bd(), new Promise((_, n) => setTimeout(n, 1500, 'lento'))]), t = d.transaction('e').objectStore('e'), pide = q => new Promise((r, n) => { q.onsuccess = () => r(q.result); q.onerror = n; }), [k, v] = await Promise.all([pide(t.getAllKeys()), pide(t.getAll())]); k.forEach((i, j) => this.mio[i] = v[j]); } catch { } },
   async guarda(o) { Object.assign(this.mio, o); for (const i in o) this.im.delete(+i); try { const d = await this.bd(), t = d.transaction('e', 'readwrite'); for (const i in o) t.objectStore('e').put(o[i], +i); await new Promise((r, n) => { t.oncomplete = r; t.onerror = t.onabort = n; }); return true; } catch { return false; } },
   /* Achica la imagen a 160 × 160 con fondo transparente */
   async achica(f) { const u = URL.createObjectURL(f); try { const im = new Image(); im.src = u; await im.decode(); const w = im.naturalWidth || 300, h = im.naturalHeight || 300, k = 156 / Math.max(w, h), c = document.createElement('canvas'); c.width = c.height = 160; const x = lapiz(c); x.imageSmoothingQuality = 'high'; x.drawImage(im, 80 - w * k / 2, 80 - h * k / 2, w * k, h * k); return c.toDataURL('image/webp', .86); } finally { URL.revokeObjectURL(u); } },
-  /* De qué club es un archivo, por su nombre: "river-plate.png", "Escudo de River Plate 2024.svg" */
-  de(nombre) {
-    const li = s => norm(s).replace(/\.[a-z0-9]{2,5}$/, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\b(escudo|logo|crest|badge|oficial|official|futbol|football|club|fc|cf|sc|ac|afc|de|del|the|\d+px|(19|20)\d\d)\b/g, ' ').replace(/\s+/g, ' ').trim(), t = li(nombre); if (!t) return -1;
-    this.nom ||= DB.clubs.map(c => [li(c[F.nm]), li(c[F.nm].replace(/\(.*\)/, '')), li(c[F.full])]); /* si hay varios con el mismo nombre, el más grande */ let m = -1; this.nom.forEach((n, i) => { if (n.includes(t) && (m < 0 || club(i)[F.base] > club(m)[F.base])) m = i; }); return m;
-  },
-  /* Abre el selector de archivos. Con club fijo es uno solo; si no, van muchos juntos y se reparten por el nombre */
-  elige(i, fin) {
-    const q = document.createElement('input'); q.type = 'file'; q.accept = 'image/*'; q.multiple = i === undefined; q.onchange = async () => { const o = {}, no = []; for (const f of q.files) { const k = i ?? this.de(f.name); if (k < 0) { no.push(f.name); continue; } try { o[k] = await this.achica(f); } catch { no.push(f.name); } } const n = Object.keys(o).length, ok = n && await this.guarda(o); if (n) { KIT.c.clear(); J3.kits.clear(); V3.olvida(); } fin?.(n, no, ok); }; q.click();
-  },
   /* Imagen lista para pintar en la camiseta 3D, o null y avisa cuando esté */
   pide(i, f) { i %= 5000; let q = this.im.get(i); if (!q) { q = new Image(); q.src = this.src(i); this.im.set(i, q); } if (q.complete && q.naturalWidth) return q; q.addEventListener('load', f, { once: true }); return null; },
   ini(i) { const p = club(i)[F.nm].replace(/\(.*\)/, '').replace(/[^\p{L}\d ]/gu, ' ').split(' ').filter(x => x && !/^(de|del|la|las|los|el|y|do|da|fc|cf|sc)$/i.test(x)); return (p.length > 1 ? p.slice(0, 3).map(x => x[0]).join('') : (p[0] || '?').slice(0, 3)).toUpperCase(); }
 };
 /* Las dos camisetas de un club, con quién las hace y quién las paga */
 function camisetasH(i) { if (!KIT.hay(kit(i))) return ''; const s = KIT.suple(kit(i)), [m, p] = KIT.marca(i), una = (k, t) => `<figure>${camiseta(k, 168, '', 1)}<figcaption>${t}</figcaption></figure>`; return `<h3>Camisetas</h3><div class="camis">${una(kit(i), 'Titular')}${s ? una(s, 'Suplente') : ''}</div>${m || p ? `<p class="x">${[m && 'Marca: ' + esc(m), p && 'Sponsor: ' + esc(p)].filter(Boolean).join('. ')}.</p>` : ''}`; }
-/* El escudo del club. Si no hay uno real que se pueda usar, va su camiseta: no se inventa ninguno */
-function escudo(i, size = 40) { return ESC.hay(i) ? `<img class="cami esc" width="${size}" height="${size}" src="${ESC.src(i)}" alt="" loading="lazy" decoding="async">` : camiseta(kit(i), size, '', 1); }
+/* El escudo del club. Si no hay uno real que se pueda usar va un círculo con sus colores y sus iniciales: no se inventa ninguno.
+   En los menús van siempre escudos; las camisetas son para elegir con cuál se juega (js/utilero.js) */
+function escudo(i, size = 40) { return ESC.hay(i) ? `<img class="cami esc" width="${size}" height="${size}" src="${ESC.src(i)}" alt="" loading="lazy" decoding="async">` : ficha(i, size); }
+function ficha(i, size = 40) { const t = ESC.ini(i), k = kit(i), a = '#' + k[1], b = '#' + (Math.abs(lumi(k[1]) - lumi(k[2])) > 40 ? k[2] : lumi(k[1]) > 128 ? '14161a' : 'ffffff'); return `<svg class="cami fic" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="${a}" stroke="${b}" stroke-width="4"/><text x="32" y="${t.length > 2 ? 39 : 41}" text-anchor="middle" font-family="Figtree, Arial, sans-serif" font-size="${t.length > 2 ? 20 : 26}" font-weight="800" fill="${lumi(k[1]) > 140 ? '#14161a' : '#fff'}">${esc(t)}</text></svg>`; }
+/* El de un equipo del partido: las selecciones no tienen y llevan su camiseta */
+const escudoE = (e, size) => e.i >= 0 ? escudo(e.i, size) : camiseta(e.k, size, '', 1);
 if (typeof document !== 'undefined' && document.head) addEventListener('load', () => setTimeout(() => KIT.baja(), 700));

@@ -36,5 +36,5 @@ const LUZ = {
     if (!E.ben?.length) return; const t = E.t, f0 = E.hora === 2 ? 1 : .65; E.un.bi.value = f0 * (.62 + .08 * Math.sin(t * 11) + .06 * Math.sin(t * 27)); for (const b of E.ben) { const f = f0 * (.82 + .12 * Math.sin(t * 13 + b.f) + .1 * Math.sin(t * 31 + b.f * 2)); b.s.material.opacity = .62 * f; b.nu.material.opacity = f; b.nu.scale.setScalar(1.300 + f * .5); if (b.l) b.l.intensity = 46 * f; for (const h of b.hu) { h.u = (h.u + dt / 5.500) % 1; const u = h.u; h.q.position.set(b.s.position.x + Math.sin(u * 5 + b.f) * 1.200 + u * 2.500, b.s.position.y + u * 8, b.s.position.z); h.q.scale.setScalar(2 + u * 8); h.q.material.opacity = .34 * f0 * Math.min(1, u * 6) * (1 - u); } }
   },
   /* sombra de contacto suave, además de la sombra de verdad: asienta a los jugadores en el piso */
-  apoya(p3) { if (p3.bs) return; p3.sombras(); p3.bs.material.opacity = .62; }
+  apoya(p3) { if (p3.bs) return; p3.sombras(); p3.bs.material.opacity = lerp(.62, .85, HONDO.k); }
 };

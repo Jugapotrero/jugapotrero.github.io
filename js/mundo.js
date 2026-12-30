@@ -64,7 +64,8 @@ function armarMundo() {
 
 /* Carreras empezadas antes de que existiera el resto del mundo: se arman sus torneos y se juegan las semanas que ya pasaron */
 function ponMundo() {
-  const w = S.w; if (!LIGAX.length || comp('ucl')) return; const mios = w.comps; w.comps = []; armarMundo(); for (let k = 1; k < w.wk; k++) jugarSemana(k, [], 1); w.comps = mios.concat(w.comps);
+  const w = S.w; if (!LIGAX.length || comp('ucl') && !w.falta) return; /* falta: vino de un código corto, que trae solo tus torneos */ const mios = w.comps, ya = new Set(mios.map(c => c.id)), g = new Map(); if (w.falta) for (const c of mios) for (const z of c.z) for (const i of z.t) g.set(i, squad(i).map(p => p[4])); w.comps = []; armarMundo(); for (let k = 1; k < w.wk; k++) jugarSemana(k, [], 1);
+  /* los torneos que ya venían quedan como estaban, y a sus jugadores no se les suman goles de más */ w.comps = mios.concat(w.comps.filter(c => !ya.has(c.id))); for (const [i, q] of g) squad(i).forEach((p, k) => { p[4] = q[k]; }); delete w.falta;
 }
 /* Arma las llaves cuando termina cada fase */
 function instMundo(wk) {
