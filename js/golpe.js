@@ -46,7 +46,7 @@ const GOLPE = {
   /* Dónde está el que patea. S es la posición de golpe: pie de apoyo al lado de la pelota */
   lugar(J, d) {
     const k = J.sp.k, zu = this.zu(J), C = this.CARR[k] || this.CARR.tiro, vu = J.fase === 'vuela', o = J.pel0 && vu ? J.pel0 : J.pel, t = J.tiro, d0 = J.dir0, ux = t ? t.ux : d0[0], uy = t ? t.uy : d0[1], en = (px, py, vx, vy, at, la) => [px - vx * at + vy * la, py - vy * at - vx * la], S = en(o.x, o.y, ux, uy, .39, .27 * zu), I = en(J.pun.x, J.pun.y, d0[0], d0[1], C[0], C[1] * zu); let q = J.yoP; if (!q || J.fase === 'apunta') q = J.yoP = [...I];
-    if (J.fase === 'toque') { const f = J.falta(), u = clamp(1 - (f - .19) / C[2], 0, 1), e = u * u * (2.100 - 1.100 * u); q[0] = lerp(I[0], S[0], e); q[1] = lerp(I[1], S[1], e); } else if (vu) { const u = clamp((J.t - J.t0) / .55, 0, 1), a = .62 * u * (2 - u), z = 1 - Math.exp(-d * 26); q[0] += (S[0] + ux * a - q[0]) * z; q[1] += (S[1] + uy * a - q[1]) * z; } return [q[0], q[1], ux, uy, o];
+    if (J.fase === 'toque') { const f = J.falta(), u = clamp(1 - (f - .19) / (J.gest ? Math.min(C[2], GESTO.dur(J) - .19) : C[2]), 0, 1), e = u * u * (2.100 - 1.100 * u); q[0] = lerp(I[0], S[0], e); q[1] = lerp(I[1], S[1], e); } else if (vu) { const u = clamp((J.t - J.t0) / .55, 0, 1), a = .62 * u * (2 - u), z = 1 - Math.exp(-d * 26); q[0] += (S[0] + ux * a - q[0]) * z; q[1] += (S[1] + uy * a - q[1]) * z; } return [q[0], q[1], ux, uy, o];
   },
   D: .86, C: .45,
   /* 1 si le pega de derecha, -1 si es zurdo: todo el golpe se arma en espejo */

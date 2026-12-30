@@ -13,7 +13,7 @@ const G9 = 9.8, POSTE = 3.66, TRAV = 2.44;
 class Jugada {
   constructor(cv, sp, cb) {
     this.cv = cv; this.c = cv.getContext('2d'); this.sp = sp; this.cb = cb; this.t = 0; this.orb = { a: 0, p: 0 }; this.cd = null; this.pid = null; this.fase = 'intro'; this.vivo = true; this.msg = ''; this.part = [];
-    this.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; this.mod = typeof GESTO !== 'undefined' && GESTO.on();
     this.gente = Array.from({ length: 1100 }, () => [Math.random() * 76 - 38, Math.random(), Math.random(), Math.random() * 6]);
     this.on = {}; for (const [e, f] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'cancel']]) { this.on[e] = ev => { /* dónde está cada dedo, aunque mande otro */ const ds = this.ded ||= new Map(); if (e === 'pointerdown' || e === 'pointermove' && ds.has(ev.pointerId)) { const q = cv.getBoundingClientRect(); ds.set(ev.pointerId, [(ev.clientX - q.left) * this.W / (q.width || this.W), (ev.clientY - q.top) * this.H / (q.height || this.H)]); } else if (e !== 'pointermove') ds.delete(ev.pointerId); if (e === 'pointerdown') { if (this.pid !== null && this.pid !== ev.pointerId) this.cancel(); this.pid = ev.pointerId; } else if (this.pid !== null && this.pid !== ev.pointerId) return; else if (e !== 'pointermove') this.pid = null; const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * this.W / (r.width || this.W), y = (ev.clientY - r.top) * this.H / (r.height || this.H); if (e === 'pointerdown') { try { cv.setPointerCapture(ev.pointerId); } catch { } SND.init(); } ev.preventDefault(); if (this.ant) { if (e === 'pointerdown') this.ant.salta(); return; } this[f]?.(x, y); }; cv.addEventListener(e, this.on[e]); }
     this.kd = ev => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'Enter'].includes(ev.key)) { ev.preventDefault(); if (this.ant) return this.ant.salta(); if (ev.repeat && this.fase === 'quite') return; this.key(ev.key); } }; addEventListener('keydown', this.kd);
@@ -31,9 +31,16 @@ class Jugada {
     this.camA = [x, y, z, tx, ty, pit, zoom]; const l = Math.hypot(tx - x, ty - y) || 1, fx = (tx - x) / l, fy = (ty - y) / l;
     this.cam = { x, y, z, fx, fy, rx: -fy, ry: fx, cp: Math.cos(pit), sp: Math.sin(pit), f: Math.min(this.W * 1.420, this.H * 1.180) * zoom, cy: this.H * (this.fase === 'ataja' ? .5 : .43) }; this.dir0 = [fx, fy]; const al = this.alto;
     if (al) { this.cam.f = LEJOS * Math.min(this.W * .98 / al.w, this.H * .8 / (al.l * Math.sin(pit)), 40); this.cam.cy = this.H * .5; const q = this.pan0; if (q) { this.cam.x += this.cam.rx * q[0] + fx * q[1]; this.cam.y += this.cam.ry * q[0] + fy * q[1]; } return; }
+    this.encuadra();
     /* Lo que el usuario giró arrastrando: la cámara da vueltas alrededor de la pelota, que queda quieta en la pantalla */
     const { a, p } = this.orb, o = this.pun, c = this.cam; if (!o || !a && !p) return; const ca = Math.cos(a), sa = Math.sin(a), gx = fx * ca - fy * sa, gy = fx * sa + fy * ca, dx = x - o.x, dy = y - o.y, F = dx * fx + dy * fy, L = -dx * fy + dy * fx, Z = z - o.z, q = clamp(p, .1 - pit, 1.300 - pit), F2 = F * Math.cos(q) + Z * Math.sin(q), Z2 = Z * Math.cos(q) - F * Math.sin(q);
     Object.assign(c, { x: clamp(o.x + gx * F2 - gy * L, -36, 36), y: Math.max(-3.200, o.y + gy * F2 + gx * L), z: Math.max(.6, o.z + Z2), fx: gx, fy: gy, rx: -gy, ry: gx, cp: Math.cos(pit + q), sp: Math.sin(pit + q) });
+  }
+  /* La pelota, los pies del que patea y el arco entero tienen que entrar en cualquier pantalla: si no, se aleja lo justo y se corre.
+     Arriba quedan libres los carteles y abajo, lugar para arrastrar. Se mide con node tools/encuadre.js */
+  encuadra() {
+    const c = this.cam, o = this.pun, H = this.H; if (!o || this.alto || this.fase === 'ataja') return; const a0 = clamp(92 / H, .12, .24), b0 = .78, y = (...p) => { const [, Y, Z] = this.cs(...p); return Y / Math.max(.3, Z); }, arco = [-POSTE, POSTE].map(x => [x, 0, TRAV]), ar = Math.max(...arco.map(p => y(...p))), ab = Math.min(y(o.x, o.y, o.z), y(o.x + (c.x - o.x) * .1, o.y + (c.y - o.y) * .1, 0));
+    const la = Math.max(...arco.map(p => { const [X, , Z] = this.cs(...p); return Math.abs(X) / Math.max(.3, Z); })); c.f = Math.min(c.f, (b0 - a0) * H / Math.max(.01, ar - ab), .475 * this.W / Math.max(.01, la)); c.cy = Math.max(c.cy, a0 * H + c.f * ar); c.cy = Math.min(c.cy, b0 * H + c.f * ab);
   }
   /* Vista desde arriba para el juego lejos del área, con el ataque hacia arriba de la pantalla. Encuadra w × l metros alrededor de (cx, cy) */
   arriba(cx, cy, ux, uy, w, l, pit = CENIT) { this.alto = { w, l }; this.sube = [ux, uy]; const h = LEJOS * Math.cos(pit); this.camara(cx - ux * h, cy - uy * h, LEJOS * Math.sin(pit), cx, cy, pit); }
@@ -104,31 +111,31 @@ class Jugada {
   larga() { if (!this.espera) return false; if (this.ay) return true; if (performance.now() - this.nace < 350) return true; this.espera = false; this.largo = this.t; SND.toca(); vib(15); return false; }
   down(x, y) {
     if (this.larga()) return; if (this.fase === 'uno') return this.palanca(x, y, 0);
-    if (this.fase === 'apunta') { if (this.enBola(x, y)) this.drag = { x0: x, y0: y, x, y }; else this.cd = { x, y, m: 0 }; } else if (this.fase === 'toque') { if (!this.tocar(x, y)) this.cd = { x, y, m: 0 }; } else if (this.fase === 'vuela') this.cd = { x, y, m: 0 };
+    if (this.fase === 'apunta') { if (this.enBola(x, y)) this.drag = { x0: x, y0: y, x, y, L: this.mod ? [[x, y, performance.now()]] : null }; else this.cd = { x, y, m: 0 }; } else if (this.fase === 'toque') { if (this.gest || !this.tocar(x, y)) this.cd = { x, y, m: 0 }; } else if (this.fase === 'vuela') this.cd = { x, y, m: 0 };
     else if (this.fase === 'gamb') { if (this.mate && this.enPase(x, y)) return this.pasa(); this.fz = { x, y }; } else if (this.fase === 'quite') this.stickM(x, y, 0); else if (this.fase === 'ataja') this.mano(x, y); else if (this.fase === 'qte') this.toqueQ();
   }
-  move(x, y) { if (this.fase === 'uno') return this.palanca(x, y, 1); if (this.fase === 'quite') return this.stickM(x, y, 1); if (this.fase === 'ataja' && this.espera) return; const k = this.cd; if (k) { const dx = x - k.x, dy = y - k.y; k.m += Math.hypot(dx, dy); k.x = x; k.y = y; if (k.m > 6) { this.gira(dx, dy); if (k.m > 60) camUsada(1); } } if (this.drag) { this.drag.x = x; this.drag.y = y; } if (this.fase === 'ataja') this.mano(x, y); if (this.fz) this.fz = { x, y }; }
+  move(x, y) { if (this.fase === 'uno') return this.palanca(x, y, 1); if (this.fase === 'quite') return this.stickM(x, y, 1); if (this.fase === 'ataja' && this.espera) return; const k = this.cd; if (k) { const dx = x - k.x, dy = y - k.y; k.m += Math.hypot(dx, dy); k.x = x; k.y = y; if (k.m > 6) { this.gira(dx, dy); if (k.m > 60) camUsada(1); } } if (this.drag) { this.drag.x = x; this.drag.y = y; this.drag.L?.push([x, y, performance.now()]); } if (this.fase === 'ataja') this.mano(x, y); if (this.fz) this.fz = { x, y }; }
   up(x, y) {
     if (this.fase === 'uno') return this.palanca(x, y, 2); if (this.fase === 'quite') return this.stickM(x, y, 2);
     if (this.cd) { const k = this.cd; this.cd = null; if (k.m < 10) this.toque1(); return; }
-    this.fz = null; if (!this.drag) return; this.drag.x = x; this.drag.y = y; const a = this.apuntar(); this.drag = null; if (!a || a.p < .1) return;
+    this.fz = null; if (!this.drag) return; if (this.drag.L) { this.drag.L.push([x, y, performance.now()]); return GESTO.suelta(this); } this.drag.x = x; this.drag.y = y; const a = this.apuntar(); this.drag = null; if (!a || a.p < .1) return;
     this.tiro = a; if (this.aire) { this.fase = 'toque'; this.t0 = this.t; this.sinPunto = 1; } else { this.fase = 'toque'; this.t0 = this.t; }
   }
   cancel() { if (this.duo && !this.duo.te) { this.duo.o = this.duo.pt = this.duo.ve = null; this.duo.st = [0, 0]; } if (this.mar) { this.mar.o = null; this.mar.st = [0, 0]; } this.drag = null; this.fz = null; this.cd = null; }
   /* Toque corto sin arrastrar (en 3D saltea el festejo o la repetición) */
   toque1() { }
-  key(k) { if (this.ay) return k.startsWith('Arrow') ? 0 : this.ay.sigue(); if (this.espera) { this.larga(); return; } if (this.fase === 'uno') return; if (this.fase === 'qte') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') this.toqueQ(); return; } if (this.fase === 'quite') return this.meteM(k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0); if (k === 'ArrowUp') return; if (this.fase === 'gamb' && k.startsWith('Arrow')) { this.kx = k === 'ArrowLeft' ? -1 : 1; this.kt = this.t + .22; } if (this.mate && (k === ' ' || k === 'Enter')) return this.pasa(); if ((k === ' ' || k === 'Enter') && this.fase === 'toque') this.tocar(this.W / 2, this.bola().y + this.bola().r * .3); }
-  apuntar() { const d = this.drag, dx = d.x0 - d.x, dy = d.y0 - d.y, l = Math.hypot(dx, dy); if (l < 8) return null; const o = this.pun, b = this.pr(o.x, o.y, 0), g = this.suelo(b.x + dx / l * 30, b.y + dy / l * 30), vx = g.x - o.x, vy = g.y - o.y, m = Math.hypot(vx, vy) || 1; return { ux: vx / m, uy: vy / m, p: clamp(l / (Math.min(this.W, this.H) * .36), 0, 1) }; }
+  key(k) { if (this.ay) return k.startsWith('Arrow') ? 0 : this.ay.sigue(); if (this.espera) { this.larga(); return; } if (this.fase === 'uno') return; if (this.fase === 'qte') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') this.toqueQ(); return; } if (this.fase === 'quite') return this.meteM(k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0); if (k === 'ArrowUp') return; if (this.fase === 'gamb' && k.startsWith('Arrow')) { this.kx = k === 'ArrowLeft' ? -1 : 1; this.kt = this.t + .22; } if (this.mate && (k === ' ' || k === 'Enter')) return this.pasa(); if ((k === ' ' || k === 'Enter') && this.fase === 'toque' && !this.gest) this.tocar(this.W / 2, this.bola().y + this.bola().r * .3); }
+  apuntar() { const d = this.drag, dx = d.x0 - d.x, dy = d.y0 - d.y, l = Math.hypot(dx, dy); if (l < 8) return null; const o = this.pun, b = this.pr(o.x, o.y, 0), g = this.suelo(b.x + dx / l * 30, b.y + dy / l * 30), vx = g.x - o.x, vy = g.y - o.y, m = Math.hypot(vx, vy) || 1; /* si abajo hay poco lugar, la fuerza entera se alcanza antes del borde */ return { ux: vx / m, uy: vy / m, p: clamp(l / Math.min(Math.min(this.W, this.H) * .36, Math.max(70, (this.H - d.y0) * .9)), 0, 1) }; }
   /* En estas el lugar del golpe no se elige: solo dirección y momento */
   get aire() { return ['cabezazo', 'chilena', 'taco'].includes(this.sp.k); }
   bola0() { const c = this.aire && this.sp.k !== 'taco'; return { x: this.W / 2, y: this.H * (c ? .5 : .79), r: Math.min(this.W, this.H) * (c ? .12 : .145) }; }
   /* Avance del golpe, de 0 a 1. El aro coincide con la pelota en UT */
-  uT() { const e = this.t - this.t0, L = this.lento(); return (e < L ? e * .35 : e - L * .65) / this.durT(); }
+  uT() { if (this.gest) return (this.t - this.t0) / GESTO.dur(this) * UT; const e = this.t - this.t0, L = this.lento(); return (e < L ? e * .35 : e - L * .65) / this.durT(); }
   durT() { return (1.150 + this.sp.q * .75) * (this.sp.calma || 1) * (this.quieta ? 1 : 1.120); }
   /* Al principio el golpe va en cámara lenta, para que dé tiempo a elegir dónde pegarle: estos segundos corren a un tercio. Los primeros remates tienen más */
   lento() { const k = (this.sp.dif === 0 ? 1.700 : this.sp.dif === 2 ? .8 : 1.250) + (pateo() < 8 ? .6 : 0); return Math.min(this.aire ? k * .6 : k, Math.max(0, UT * this.durT() - .55) / .35); }
   /* Segundos que faltan para el golpe justo */
-  falta() { return this.lento() * .65 + UT * this.durT() - (this.t - this.t0); }
+  falta() { if (this.gest) return GESTO.dur(this) - (this.t - this.t0); return this.lento() * .65 + UT * this.durT() - (this.t - this.t0); }
   /* La pelota grande: quieta en tiros libres y penales, rodando en juego y bajando del aire en los centros */
   bola() {
     const b = this.bola0(), k = this.sp.k, s = this.lc, r = b.r; if (this.quieta || this.fase !== 'toque') return b; const d = this.uT() - UT;
@@ -149,6 +156,7 @@ class Jugada {
 
   /* ---------- física ---------- */
   patear(nx, ny, err) {
+    if (this.gest) return GESTO.patea(this);
     const s = this.sp, a = this.tiro, q = s.q, cab = !!this.sinPunto, rad = Math.PI / 180; const K = s.k, chi = K === 'chilena', tac = K === 'taco', dif = chi ? 2.300 : tac ? 3 : K === 'volea' ? 1.200 : 1; if ((cab || K === 'volea') && this.pun) this.pel = { x: this.pun.x, y: this.pun.y, z: chi ? 1.750 : tac ? .11 : K === 'volea' ? clamp(this.pel.z, .55, 1.050) : clamp(this.pel.z, 1.900, 2.100) };
     /* Altura según dónde le pegás: arriba rasa, al medio fuerte y baja, abajo se levanta y bien abajo es un globo.
        Con poca fuerza se levanta más ángulo, así siempre se nota; cuanto más abajo, más sube y menos corre */
@@ -164,8 +172,10 @@ class Jugada {
   estela(f) { const u = this.t - this.t0, r = this.res; if (!this.P || !r || Math.abs(this.efecto || 0) < 18 && !this.alta) return; for (let i = 1; i <= 16; i++) { const t = u - i * .03; if (t < 0) break; if (t > r.t) continue; const p = FIS.en(this.P, t); f(p[1], p[2], p[3], 1 - i / 17, i); } }
   /* El piso cambia con el clima: mojado corre y patina, embarrado se frena, con nieve pica menos */
   suelo3() { const w = this.sp.viento, vi = w?.k ? [w.x, w.y] : null, b = this.sp.niv <= 3 ? { vi, muro: -3.750, alto: 1.020 } : { vi, muro: -9.200, alto: 2.500, roza: 2.200 }, c = this.sp.clima; if (c === 'lluvia') return this.sp.niv <= 3 ? { ...b, roza: .9, mu: .24 } : { ...b, roza: 3.400, mu: .5, pica: .62 }; if (c === 'nieve') return { ...b, roza: 2.700, pica: .6 }; return b; }
-  vuelo(vx, vy, vz, w) { this.efecto = w[1]; /* de cerca dobla más rápido, para que la comba se vea en cualquier distancia */
-    const f = FIS.vuelo(this.pel, [vx, vy, vz], w, { ...this.suelo3(), comba: clamp(25 / Math.max(6, Math.hypot(this.pel.x, this.pel.y)), .85, 2.100) * (VARI.de(this.sp)?.comba || 1), vf: clamp(25 / Math.max(6, Math.hypot(this.pel.x, this.pel.y)), .8, 1.700) }); this.P = f.P; this.red0 = f.red; this.lk = this.linea(); for (const a of this.at) a.fs = this.fuera(a); this.res = this.quien(f.P, f.fin); this.hechos = false; this.sigue(); }
+  /* De cerca dobla más rápido, para que la comba se vea en cualquier distancia */
+  aire0() { return { ...this.suelo3(), cur: this.gest?.cur, comba: clamp(25 / Math.max(6, Math.hypot(this.pel.x, this.pel.y)), .85, 2.100) * (VARI.de(this.sp)?.comba || 1), vf: clamp(25 / Math.max(6, Math.hypot(this.pel.x, this.pel.y)), .8, 1.700) }; }
+  vuelo(vx, vy, vz, w) { this.efecto = w[1];
+    const f = FIS.vuelo(this.pel, [vx, vy, vz], w, this.aire0()); this.P = f.P; this.red0 = f.red; this.lk = this.linea(); for (const a of this.at) a.fs = this.fuera(a); this.res = this.quien(f.P, f.fin); this.hechos = false; this.sigue(); }
   /* Lo que hace la pelota después de tocar a alguien: rebota, queda en los pies o sale el remate del compañero */
   sigue() {
     const r = this.res, o = this.suelo3(), p = { x: r.x, y: r.y, z: r.z }, z = FIS.az; this.P2 = null; if (!r.a) return; const a = FIS.en(this.P, Math.max(0, r.t - .02)), b = FIS.en(this.P, r.t), v = [1, 2, 3].map(i => (b[i] - a[i]) / .02), [ax, ay] = this.posA(r.a, r.t);
@@ -310,7 +320,8 @@ class Jugada {
   paso(d) {
     for (const p of this.part) { p.x += p.vx * d; p.y += p.vy * d; p.a += d * 5; }
     if (this.fase === 'apunta' || this.fase === 'toque') this.llega();
-    if (this.fase === 'toque' && this.anillo() <= .3) { this.patear(0, this.sinPunto ? 0 : .1, .75); this.punto = null; this.aviso1 = { t: this.t, s: 'Se te pasó el momento: salió como pudo' }; }
+    if (this.fase === 'toque' && this.gest) { if (this.falta() <= 0) this.patear(0, 0, 0); }
+    else if (this.fase === 'toque' && this.anillo() <= .3) { this.patear(0, this.sinPunto ? 0 : .1, .75); this.punto = null; this.aviso1 = { t: this.t, s: 'Se te pasó el momento: salió como pudo' }; }
     if (this.fase === 'vuela') {
       this.pel0 ||= { ...this.pel }; const tt = this.t - this.t0, r = this.res, pon = q => { this.pel = { x: q[1], y: q[2], z: q[3] }; this.giro = [q[5], q[6], q[7]]; };
       if (tt >= r.t && !this.hechos) { this.hechos = true; if (r.sig) { this.t1 = this.t; } else if (r.reb) { SND.manos(); if (!this.rep) { SND.uh(); this.msg = '¡Rebote!'; this.bueno = 1; } } else { this.sal = this.desenlace(); this.t2 = this.t; } }
@@ -338,7 +349,7 @@ class Jugada {
     L(Array.from({ length: 13 }, (_, i) => { const a = lerp(.645, Math.PI - .645, i / 12); return [Math.cos(a) * 9.150, 11 + Math.sin(a) * 9.150]; })); { const p = this.pr(0, 11); if (p.z > .5) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(p.x, p.y, p.s * .13, p.s * .06, 0, 0, 7); c.fill(); } }
     if (this.fase === 'ataja') { this.dibAtajada(); this.hud(); return; }
     this.arco(); this.marcaOff(); const D = this.lista(); if (this.fase === 'apunta' || this.fase === 'toque') for (const a of this.at) if (a.e === 't' && (a.vx || a.vy)) { this.rumbo(a); }
-    if (this.drag) this.flecha(); D.push({ bal: 1, x: this.pel.x, y: this.pel.y }); D.map(d => ({ ...d, z: this.cs(d.x, d.y, 0)[2] })).sort((a, b) => b.z - a.z).forEach(d => d.z > .8 && (d.bal ? this.pelota() : this.jug(d)));
+    if (this.drag && !this.mod) this.flecha(); D.push({ bal: 1, x: this.pel.x, y: this.pel.y }); D.map(d => ({ ...d, z: this.cs(d.x, d.y, 0)[2] })).sort((a, b) => b.z - a.z).forEach(d => d.z > .8 && (d.bal ? this.pelota() : this.jug(d)));
     this.hud();
   }
   lista() {
@@ -443,9 +454,9 @@ class Jugada {
   }
   hud() {
     if (this.espera) return this.ay ? 0 : this.previo(); const c = this.c, W = this.W, H = this.H; this.chapa(); VIENTO.pinta(this); for (const p of this.part) { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); c.restore(); }
-    if (this.fase === 'apunta') { this.cartel(this.objetivo, 30); if (!this.drag) { if (!this.firme()) return; this.cartel(this.aire || this.sp.k === 'volea' ? 'Arrastrá el círculo hacia atrás y soltá' : 'Arrastrá la pelota hacia atrás y soltá', H - 18); if (!camUsada()) this.cartel('Arrastrando afuera movés la cámara', H - 54); const p = this.pr(this.pun.x, this.pun.y, this.pun.z); c.strokeStyle = '#ffe04a'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.s * .3 + 7 + Math.sin(this.t * 5) * 4, 0, 7); c.stroke(); } else { const a = this.apuntar(), w = W * .5; c.fillStyle = 'rgba(12,14,18,.7)'; c.fillRect(W / 2 - w / 2, H - 28, w, 12); c.fillStyle = `hsl(${lerp(95, 5, a?.p || 0)} 90% 58%)`; c.fillRect(W / 2 - w / 2, H - 28, w * (a?.p || 0), 12); } }
-    if (this.fase === 'toque') { const b = this.bola(), b0 = this.bola0(), k = this.anillo(); if (!this.p3) { c.fillStyle = 'rgba(10,12,16,.45)'; c.fillRect(0, b0.y - b0.r * 1.900, W, H); } if (pateo() < 3) this.cartel('Tocá la pelota cuando el aro la rodee', this.sinPunto ? 30 : Math.max(20, b0.y - b0.r * 2.300)); if (!this.p3) this.bal(b.x, b.y, b.r, this.quieta ? 0 : this.uT() * 9 * (this.sp.k === 'tiro' ? -this.lc : 1)); { const ok = Math.abs(k - 1) < .14, R = b.r * Math.max(.4, k), u = clamp((2.200 - k) / 1.100, 0, 1), col = ok ? '125,255,106' : k < 1 ? '255,110,84' : `255,${Math.round(lerp(255, 224, u))},${Math.round(lerp(255, 74, u))}`; c.save(); c.lineWidth = 2.500; c.strokeStyle = 'rgba(255,255,255,.55)'; c.setLineDash([7, 7]); c.beginPath(); c.arc(b.x, b.y, b.r * 1.040, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 11; c.strokeStyle = `rgba(${col},.22)`; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.lineWidth = ok ? 6 : 4; c.strokeStyle = `rgba(${col},1)`; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.restore(); } }
-    if (this.fase === 'vuela' && !this.rep) { if (!this.p3) this.estela((x, y, z, k) => { const q = this.alto ? this.pr(x + this.sube[0] * z * .7, y + this.sube[1] * z * .7, 0) : this.pr(x, y, z); c.fillStyle = `rgba(255,255,255,${(.5 * k).toFixed(2)})`; c.beginPath(); c.arc(q.x, q.y, Math.max(1.500, q.s * .1 * k), 0, 7); c.fill(); }); const v = this.aviso1; if (v && !this.msg && this.t - v.t < 1.400) { this.cartel(v.s, 30); this.dedo(1 - Math.max(0, this.t - v.t - 1)); } }
+    if (this.mod) GESTO.dibuja(this); if (this.fase === 'apunta') { this.cartel(this.objetivo, 30); if (this.mod) GESTO.textos(this); else if (!this.drag) { if (!this.firme()) return; this.cartel(this.aire || this.sp.k === 'volea' ? 'Arrastrá el círculo hacia atrás y soltá' : 'Arrastrá la pelota hacia atrás y soltá', H - 18); if (!camUsada()) this.cartel('Arrastrando afuera movés la cámara', H - 54); const p = this.pr(this.pun.x, this.pun.y, this.pun.z); c.strokeStyle = '#ffe04a'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.s * .3 + 7 + Math.sin(this.t * 5) * 4, 0, 7); c.stroke(); } else { const a = this.apuntar(), w = W * .5; c.fillStyle = 'rgba(12,14,18,.7)'; c.fillRect(W / 2 - w / 2, H - 28, w, 12); c.fillStyle = `hsl(${lerp(95, 5, a?.p || 0)} 90% 58%)`; c.fillRect(W / 2 - w / 2, H - 28, w * (a?.p || 0), 12); } }
+    if (this.fase === 'toque' && !this.gest) { const b = this.bola(), b0 = this.bola0(), k = this.anillo(); if (!this.p3) { c.fillStyle = 'rgba(10,12,16,.45)'; c.fillRect(0, b0.y - b0.r * 1.900, W, H); } if (pateo() < 3) this.cartel('Tocá la pelota cuando el aro la rodee', this.sinPunto ? 30 : Math.max(20, b0.y - b0.r * 2.300)); if (!this.p3) this.bal(b.x, b.y, b.r, this.quieta ? 0 : this.uT() * 9 * (this.sp.k === 'tiro' ? -this.lc : 1)); { const ok = Math.abs(k - 1) < .14, R = b.r * Math.max(.4, k), u = clamp((2.200 - k) / 1.100, 0, 1), col = ok ? '125,255,106' : k < 1 ? '255,110,84' : `255,${Math.round(lerp(255, 224, u))},${Math.round(lerp(255, 74, u))}`; c.save(); c.lineWidth = 2.500; c.strokeStyle = 'rgba(255,255,255,.55)'; c.setLineDash([7, 7]); c.beginPath(); c.arc(b.x, b.y, b.r * 1.040, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 11; c.strokeStyle = `rgba(${col},.22)`; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.lineWidth = ok ? 6 : 4; c.strokeStyle = `rgba(${col},1)`; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.restore(); } }
+    if (this.fase === 'vuela' && !this.rep) { if (!this.p3) this.estela((x, y, z, k) => { const q = this.alto ? this.pr(x + this.sube[0] * z * .7, y + this.sube[1] * z * .7, 0) : this.pr(x, y, z); c.fillStyle = `rgba(255,255,255,${(.5 * k).toFixed(2)})`; c.beginPath(); c.arc(q.x, q.y, Math.max(1.500, q.s * .1 * k), 0, 7); c.fill(); }); const v = this.aviso1; if (v && !this.msg && this.t - v.t < 1.400) { this.cartel(v.s, 30); if (!this.gest) this.dedo(1 - Math.max(0, this.t - v.t - 1)); } }
     if (this.fase === 'gamb') {
       if (this.mate && !this.msg) this.botonPase(); if (!this.ps && !this.vo3 && !this.tcam) this.meta(); if (this.fz && !this.msg) { c.strokeStyle = 'rgba(255,224,74,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(this.fz.x, this.fz.y, 24 + Math.sin(this.t * 9) * 3, 0, 7); c.stroke(); }
       if (!this.msg && !this.ps) { this.cartel(this.objetivo, 30); if (this.ole && this.t - this.ole < .8) this.cartel(this.oleT?.t === this.ole ? this.oleT.s : '¡Ole!', H * .3, 1, '#ffe04a'); else if (this.t < 3.500 || !this.fz && !(this.kt > this.t)) this.cartel(`Mantené apretado: corre hacia ${DEDO}`, this.mate ? 62 : H - 18); }

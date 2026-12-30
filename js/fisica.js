@@ -14,6 +14,8 @@ const FIS = {
     const Q = M * (o.comba || 1); let ax = -D * s.vx + Q * s.wy * s.vz - M * s.wz * s.vy, ay = -9.810 - D * s.vy + M * (s.wz * s.vx - s.wx * s.vz), az = -D * s.vz + M * s.wx * s.vy - Q * s.wy * s.vx;
     /* Viento: empuja más cuanto más rápido y más alto va. Pegada al piso casi no se entera */
     if (o.vi && !s.den) { const e = PEL.k * cd * v * (o.vf || 1) * clamp(.32 + s.y * .42, .32, 1); ax += e * o.vi[0]; az += e * o.vi[1]; }
+    /* La curva dibujada en el disparo moderno: dobla parejo hasta llegar */
+    if (o.cur && s.t < o.cur.t && !s.den && !s.palo) { ax += o.cur.k * s.vz; az -= o.cur.k * s.vx; }
     if (s.den) { /* adentro del arco: la red la frena y la devuelve sin fuerza */
       const hu = this.fondo(s.y) + R - s.z, la = Math.abs(s.x) - (POSTE - R), te = s.y - (TRAV - .1 - R);
       if (hu > 0) { az += hu * 620 - s.vz * 17; ax -= s.vx * 9; ay -= s.vy * 7; s.red ??= s.t; } if (la > 0) { ax -= Math.sign(s.x) * la * 620 + s.vx * 17; az -= s.vz * 8; s.red ??= s.t; } if (s.red !== undefined) { if (s.vz > 0) az -= s.vz * 7; ax -= s.vx * 1.500; } if (te > 0 && s.z < -.15) { ay -= te * 620 + s.vy * 17; az -= s.vz * 6; }

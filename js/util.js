@@ -4,6 +4,8 @@ const lapiz = c => c.getContext('2d', { willReadFrequently: true });
 /* Utilidades compartidas: azar con semilla, formato, íconos y camisetas */
 const $ = (q, r = document) => r.querySelector(q);
 const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+/* Nombre de un club dentro de una caja angosta: la letra se achica según la palabra más larga (ver .nom en el CSS) */
+const nomC = t => `<span class="nom" style="--l:${Math.max(6, ...String(t).split(' ').map(x => x.length))}">${esc(t)}</span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -24,7 +26,7 @@ function wpick(list, w) { let t = 0; const ws = list.map(x => { const v = Math.m
 
 /* La plata va siempre en miles de pesos */
 function plata(k) {
-  const s = k < 0 ? '−' : ''; k = Math.abs(k);
+  const s = k < 0 ? '−' : ''; k = Math.abs(k); if (!Math.round(k)) return '$ 0';
   if (k >= 1e6) return s + '$ ' + (k / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' mil M';
   if (k >= 1000) return s + '$ ' + (k / 1000).toLocaleString('es-AR', { maximumFractionDigits: k >= 1e5 ? 0 : 1 }) + ' M';
   return s + '$ ' + Math.round(k).toLocaleString('es-AR') + ' mil';
@@ -34,6 +36,7 @@ const nota = x => x.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumF
 
 /* Íconos propios, trazo simple */
 const IC = {
+  conf: 'M12 8.800a3.200 3.200 0 1 0 0 6.400a3.200 3.200 0 1 0 0-6.400M10.300 3h3.400l.5 2.500 1.900 1.100 2.400-.9 1.700 3-1.900 1.700v2.200l1.900 1.700-1.700 3-2.400-.9-1.900 1.100-.5 2.500h-3.400l-.5-2.500-1.900-1.100-2.400.9-1.700-3 1.900-1.700v-2.200L3.900 8.700l1.700-3 2.400.9 1.900-1.100z',
   ent: 'M12 3 6.500 20h11zM3 20h18M9 13h6',
   fis: 'M13 2 5 13h6l-1 9 8-12h-6z', cab: 'M12 3a7 7 0 0 0-7 7c0 2.6 1.4 4.3 3 5.600V21h7v-3h2.500v-4.500L20 12l-1.500-2.500A6.700 6.700 0 0 0 12 3z',
   ves: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19c0-3 2.500-5 6-5s6 2 6 5zm13.500 0H22c0-3-2.200-5-6-5', dt: 'M7 3h10v18H7zM10 3v3h4V3M10 11h4m-4 4h4',

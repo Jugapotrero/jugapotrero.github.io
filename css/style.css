@@ -341,3 +341,32 @@ body[data-m=port]:has(.pvid) #fondo::after{height:62%;background:linear-gradient
 /* Compartir el gol */
 .clipb{position:absolute;top:calc(env(safe-area-inset-top) + 66px);right:10px;z-index:4;min-height:48px;padding:0 16px;font-size:17px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 12px rgba(0,0,0,.45);animation:abre .3s var(--ease)}.clipb .ic{width:22px;height:22px}.par:has(.clipb) .pau{display:none}
 .clipd{text-align:center}.clipd .bots{display:grid;gap:9px}.clipv{display:grid;place-items:center}.clipv canvas,.clipv video{height:min(44dvh,620px);width:auto;aspect-ratio:9/16;border-radius:12px;background:#0c0e12;display:block}.clipp{height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}.clipp i{display:block;height:100%;width:0;background:var(--acc)}
+/* Nombres de clubes en cajas angostas: la palabra más larga siempre entra (nomC en util.js) */
+.due>div,.marc>div:not(.gol){container-type:inline-size;min-width:0}.nom{display:block;min-width:0;max-width:100%;font-size:min(1em,calc(100cqw / var(--l) / .5));text-wrap:balance}.marc .nom{font-size:min(1em,calc((100cqw - 36px) / var(--l) / .5))}
+/* Vida: pestañas */
+.vt button{position:relative;min-height:48px;font-family:var(--tit);font-size:18px;font-weight:850}.vt .pt::after{content:"";position:absolute;width:10px;height:10px;border-radius:9px;background:#ff4b3e;top:8px;right:10px}
+.agen .tit span{display:inline-flex;align-items:center;gap:6px}.agen .tit .ic{width:16px;height:16px}
+.dia h2{overflow-wrap:break-word;hyphens:auto}@media(max-width:379px){.dia h2{font-size:27px}.cab h1{font-size:20px}}
+/* Semana en el celular: partido y actividades entran en la primera pantalla, arriba del botón */
+@media(max-width:899px){
+body[data-m=juego][data-v=semana] main{gap:14px}body[data-m=juego][data-v=semana] main>.agen~section{margin-top:12px}
+.ent-e{display:none}.ent-p .cu{padding:15px 10px 11px 14px;gap:7px}.ent-p .ta{padding:14px 8px 10px;gap:1px}.ent-p .ta .n{font-size:32px}.ent-p .ta .de{font-size:14px}.ent-p .ta b{font-size:18px}.ent-p .due .cami{width:42px;height:42px}
+.agen{gap:8px!important}.agen h2{font-size:25px}
+}
+@media(max-height:520px){.agen .act{grid-template-rows:auto;padding:9px 9px 10px;border-radius:11px}.agen .act .fo{position:absolute;left:7px;top:8px;width:34px;height:34px;aspect-ratio:1;border-radius:8px}.agen .act .fo img{padding:2%}.agen .act .tx{padding:0;gap:6px;align-content:start}.agen .act .tx b{padding-left:39px;min-height:34px;display:flex;align-items:center;font-size:15px;line-height:1}.agen .act .cam{display:none}}
+@media(max-width:899px) and (min-height:521px){.agen .ags{grid-template-columns:minmax(0,1fr);gap:5px}.agen .act{display:flex;align-items:center;min-height:41px;border-radius:10px}.agen .act .fo{flex:none;width:46px;height:41px;aspect-ratio:auto}.agen .act .fo img{padding:3%}.agen .act .tx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 0 0 11px}.agen .act .tx b{flex:1;min-width:0;font-size:17px;line-height:1}.agen .act .fx{flex:none;flex-wrap:nowrap;gap:9px}.agen .act .cam{position:static;flex:none;width:34px;height:34px;background:none;color:var(--mut)}}
+@media(max-width:899px) and (min-height:521px){body[data-m=juego][data-v=semana]:has(#fondo.con3d){--es:calc(max(33vh,236px) + var(--cab) + 44px);--es:calc(max(33svh,236px) + var(--cab) + 44px + env(safe-area-inset-top))}}
+/* PC con pantalla baja: el botón no tapa las actividades */
+@media(min-width:900px) and (max-height:830px){body[data-v=semana] .lay{padding-top:calc(var(--cab) + 20px)}body[data-v=semana] main{gap:18px}.ent-p .cu{padding:19px 20px 12px 24px;gap:8px}.ent-p .due .cami{width:68px;height:68px}.ent-p .ta .n{font-size:50px}.agen .act .fo{aspect-ratio:1.9}.agen .act .tx{padding:10px 12px 11px}.agen h2{font-size:32px}.irse{bottom:12px}.irse .bt{min-height:56px;font-size:26px}}
+/* Celular acostado: la escena va en una columna a la izquierda y el contenido al lado */
+@media(max-width:899px) and (max-height:520px) and (orientation:landscape){
+body[data-m=juego] #fondo{width:36vw;height:calc(100dvh - 48px)!important}body[data-m=juego] #app .lay{padding:calc(var(--cab) + 14px) 14px 120px calc(36vw + 14px)!important}body[data-m=juego] .lay::before,body[data-m=juego] #fondo::after{display:none}
+nav.men button{min-height:48px;grid-auto-flow:column;justify-content:center;gap:7px}nav.men .pt::after{top:8px}
+.irse{left:36vw;bottom:calc(48px + env(safe-area-inset-bottom));padding:16px 14px 8px}.irse .bt,.irse .bt.sec{min-height:46px;font-size:21px}
+}
+@media(min-width:900px) and (max-height:520px){.irse .bt{min-height:46px;font-size:21px}.ent-p .cu{padding:15px 16px 10px 20px;gap:5px}.ent-p .due .cami{width:46px;height:46px}.ent-p .ta .n{font-size:36px}.ent-p .due>div{font-size:20px}body[data-v=semana] main{gap:12px}.agen .act .fo{aspect-ratio:2.6}}
+/* El engranaje */
+.cfgb{flex:none;width:44px;height:44px;margin:0 -8px 0 -4px;display:grid;place-items:center;border-radius:12px;color:var(--on);transition:transform .25s var(--ease)}.cfgb .ic{width:25px;height:25px;stroke-width:1.700}.cfgb:active{transform:rotate(40deg)}.sgc{display:none}@media(max-width:480px){.sgl{display:none}.sgc{display:inline}.cab{gap:8px}}@media(hover:hover){.cfgb:hover{background:color-mix(in srgb,var(--on) 16%,transparent);transform:rotate(30deg)}}
+.conf section{display:grid;gap:10px}.conf h3{font-size:22px}.conf .pn small,.menp .pn small{display:block;margin-top:8px;line-height:1.35}.menp .pn small+small{margin-top:2px}
+@media(max-width:430px){.ano{display:none}}@media(max-height:520px){.ent-e{display:none}}
+main.ent>.vt{animation:none!important}
