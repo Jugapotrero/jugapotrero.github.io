@@ -35,14 +35,14 @@ const GESTO = {
   },
   /* El golpe: resuelve el tiro ideal, le suma el error de tus atributos y lo larga con el viento de verdad */
   patea(J) {
-    const s = J.sp, k = s.k, g = J.gest, T = g.T, q = clamp(s.q, 0, 1), p = g.p, chi = k === 'chilena', tac = k === 'taco', cab = k === 'cabezazo';
+    const s = J.sp, k = s.k, g = J.gest, { T, B: pan } = this.tope(J, g), q = clamp(s.q, 0, 1), p = g.p, chi = k === 'chilena', tac = k === 'taco', cab = k === 'cabezazo';
     if (J.aire || k === 'volea') J.pel = { x: J.pun.x, y: J.pun.y, z: chi ? 1.750 : tac ? .11 : cab ? clamp(J.pel.z, 1.900, 2.100) : clamp(J.pel.z, .55, 1.050) }; if (J.aire) J.sinPunto = 1;
     const b = J.pel, d = Math.hypot(T.x - b.x, T.y - b.y); let v = chi ? 11 + p * 8 : tac ? 5 + p * 6.500 : cab ? 10.500 + p * 6 : k === 'pase' ? 10 + p * 14 : (k === 'volea' ? 1.050 : 1) * (11.500 + p * 19); v *= 1 + gauss(0, .025);
     /* la bombeada sale con su ángulo: tarda lo que tarda en subir y bajar */
     if (J.alto && !T.raso) { const an = k === 'centro' ? lerp(.8, .45, p) : .7; v = d / Math.sqrt(Math.max(.2, 2 * (d * an + b.z - T.z) / 9.810)) / .9; }
     const o = { ...J.aire0(), vi: null }, top = T.raso ? .5 * v / PEL.r : J.aire ? 0 : lerp(-26, 12, p); let W = 0, r = this.tira(b, T, 0, o, v, top);
     if (g.c && d > 3) { /* la panza de la curva es la que dibujaste por COMBA (el córner olímpico la necesita entera para entrar): el giro de verdad llega hasta un punto y el resto lo dobla cur (fisica.js) */
-      const h = r => { const m = FIS.en(r.P, r.t / 2); return ((m[1] - b.x) * -(T.y - b.y) + (m[2] - b.y) * (T.x - b.x)) / d; }, B = clamp(g.c, -.2, .2) * (s.v === 'olimpico' ? 1 : this.COMBA) * d, r1 = this.tira(b, T, 60, o, v, top), h1 = h(r1); W = Math.abs(h1) < .01 ? Math.sign(g.c) * -60 : clamp(60 * B / h1, -95, 95); r = this.tira(b, T, W, o, v, top);
+      const h = r => { const m = FIS.en(r.P, r.t / 2); return ((m[1] - b.x) * -(T.y - b.y) + (m[2] - b.y) * (T.x - b.x)) / d; }, B = pan * d, r1 = this.tira(b, T, 60, o, v, top), h1 = h(r1); W = Math.abs(h1) < .01 ? Math.sign(g.c) * -60 : clamp(60 * B / h1, -95, 95); r = this.tira(b, T, W, o, v, top);
       const h2 = h(r), r2 = r; for (let e = 1; e > .3; e *= .7) { /* si no hay tiro posible con tanta curva, dobla un poco menos */ const re = (B - h2) * e; if (Math.abs(re) < .08) break; let k = 8 * re / d / r2.t; for (let i = 0; i < 3; i++) { o.cur = { k, t: r2.t }; r = this.tira(b, T, W, o, v, top); const z = (h(r) - h2) / re; if (!(z > .2) || Math.abs(z - 1) < .05) break; k /= clamp(z, .5, 2); } const m = FIS.en(r.P, r.t); if (Math.hypot(m[1] - T.x, m[2] - T.y) < .7 && Math.hypot(...r.V) < 1.350 * Math.hypot(...r2.V)) { J.gest.cur = o.cur; break; } r = r2; o.cur = undefined; }
     }
     const dif = chi ? 2 : tac ? 2.600 : cab ? 1.500 : k === 'volea' ? 1.900 : 1, f = Math.min(1.600, Math.abs(g.c) / .16), sg = (this.E[0] + (1 - q) * this.E[1] + p * p * (this.E[2] + (1 - q) * this.E[3]) + f * (this.E[4] + (1 - q) * this.E[5])) * dif * Math.PI / 180, da = gauss(0, sg), vh = Math.hypot(r.V[0], r.V[1]), a = Math.atan2(r.V[1], r.V[0]) + da, el = Math.atan2(r.V[2], vh) + (T.raso ? Math.abs(gauss(0, sg * .5)) : gauss(0, sg * .85)), n = Math.hypot(vh, r.V[2]), c = Math.cos(el);
@@ -51,6 +51,12 @@ const GESTO = {
   },
   /* Cuánto dobla la pelota de lo que dibujaste: con 1 calca el trazo y era demasiado. Termina igual donde terminó el dedo */
   COMBA: .7,
+  /* Lo más que se puede abrir la pelota, en proporción a la distancia: 1,4 m en un tiro libre de 24 m. Si dibujás más que eso no vuelve: sale para donde
+     arrancó el trazo, dobla lo que puede y termina del lado de la panza. Los pases y el córner olímpico quedan como estaban */
+  tope(J, g) {
+    const T = g.T, k = J.sp.k, oli = J.sp.v === 'olimpico', b = J.pun; if (oli || k === 'pase' || k === 'centro') return { T, B: clamp(g.c, -.2, .2) * (oli ? 1 : this.COMBA) }; const dx = T.x - b.x, dy = T.y - b.y, d = Math.hypot(dx, dy), M = clamp(.015 + .0018 * Math.min(d, Math.hypot(b.x, b.y) + 2), .03, .06), w = clamp(g.c, -.3, .3) * this.COMBA, s = Math.sign(w), e = Math.max(0, Math.abs(w) - M - .012) * 2.400;
+    return { T: e ? { ...T, x: T.x - dy * e * s, y: T.raso ? T.y + dx * e * s : T.y } : T, B: s * Math.min(Math.abs(w), M) };
+  },
   /* Error en grados: base, por falta de atributo, por fuerza, por fuerza sin atributo, y lo mismo por la comba */
   E: [.5, 2, .5, 1.600, .35, .9],
   /* ---------- lo que se ve ---------- */
