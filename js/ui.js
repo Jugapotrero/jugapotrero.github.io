@@ -30,7 +30,7 @@ const escena = an => `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax 
 function portada() {
   S = null; crea = null; colores(); hudPrev = null; const g = [1, 2, 3].map(n => [n, SV.info(n)]), hay = g.some(x => x[1]), lib = g.some(x => !x[1]);
   if (!$('.f2d svg[role]')) $('.f2d').innerHTML = escena(innerWidth < 700);
-  const foto = i => { if (i.c) return FOTO.cara({ n: 0, ...i.c }); const c = DB.clubs.find(x => x[F.nm] === i.club); return `<span class="cam-v">${c ? camiseta([c[8], c[9], c[10]], 54) : ico('yo')}</span>`; };
+  const foto = i => { if (i.c) return FOTO.cara({ n: 0, ...i.c }, '', { g: i.id }); const c = DB.clubs.find(x => x[F.nm] === i.club); return `<span class="cam-v">${c ? camiseta([c[8], c[9], c[10]], 54) : ico('yo')}</span>`; };
   app.innerHTML = `<div class="port"><h1 class="logo">Potrero</h1><div>${hay ? '' : '<p class="int">Tenés 17 años, un par de botines gastados y toda la escalera del fútbol argentino por delante: del Regional Amateur a la Primera.</p>'}${SV.riesgo() ? `<div class="pn ries"><b>${SV.riesgo()[0]}</b><p>${SV.riesgo()[1]}</p></div>` : ''}
   ${g.map(([n, i]) => i ? `<div class="svw"><button class="save" data-seguir="${n}" aria-label="Seguir la carrera de ${esc(i.nom)}">${foto(i)}<span><b>${esc(i.nom)}</b><p>${esc(i.club)}<br>${i.y}, semana ${i.wk}</p></span><span><span class="ov num">${i.ovr}</span><br><small>nivel</small></span></button><button class="bor" data-borrar="${n}" aria-label="Borrar la carrera de ${esc(i.nom)}"><span>${ico('x')}</span></button></div>` : '').join('')}
   ${lib ? `<button class="bt pri gde" id="nueva">${hay ? 'Empezar otra carrera' : 'Empezar mi carrera'}</button>` : '<p class="ch mut">Tenés las tres carreras ocupadas. Borrá una para empezar otra.</p>'}<div class="bots"><button class="bt chi" id="musP" aria-pressed="${MUS.on}">${ico(MUS.on ? 'son' : 'mute')}Música</button><button class="bt chi" id="codigo">Traer una partida</button><button class="bt chi" id="nubeB" ${SV.db ? '' : 'hidden'}>${ico('nube')}Traer de la nube</button></div>
@@ -315,4 +315,4 @@ const comentario = n => n >= 7 ? 'Jugaste muy bien.' : n >= 6 ? 'Cumpliste.' : n
 addEventListener('nube', () => { if (!S && !crea) portada(); else if (S && vista === 'yo' && !capa.innerHTML) pintar(); });
 addEventListener('tres', () => { if ($('.par') || capa.innerHTML) { FOTO.revela(capa); return; } if (crea) crear(); else if (S) pintar(); else portada(); });
 const sinCarga = () => { const c = $('#carga'); if (c) { c.classList.add('va'); setTimeout(() => { c.remove(); NOTAS.abre(); }, 500); } };
-portada(); SV.init(); setTimeout(sinCarga, 6000); T3.init().finally(() => setTimeout(sinCarga, 250));
+portada(); T3.mira3(); SV.init(); setTimeout(sinCarga, 6000); T3.init().finally(() => setTimeout(sinCarga, 250));

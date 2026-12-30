@@ -7,11 +7,17 @@ const T3 = {
   pref() { try { return localStorage.getItem('potrero:graf') || 'auto'; } catch { return 'auto'; } },
   setPref(p) { try { localStorage.setItem('potrero:graf', p); } catch { } this.aplicar(p); },
   aplicar(p) { const movil = matchMedia('(pointer:coarse)').matches; this.nivel = p === 'alta' ? 3 : p === 'baja' ? 1 : movil ? this.mem <= 3 ? 1 : 2 : 3; /* los celulares con poca memoria arrancan más livianos, sin esperar a que vayan a los tirones */ this.dpr = [1, 1, 1.600, 2][this.nivel]; if (p === 'auto' && movil && this.mem <= 4) this.dpr = 1.250; this.ms = 16; this.n = 0; if (this.r) { this.r.shadowMap.enabled = this.nivel > 1; this.size(); } },
+  /* Si pasan 20 segundos a la vista sin 3D, lo dice. A veces el navegador se queda sin la placa gráfica y solo la recupera cerrándolo del todo */
+  sinPlaca() { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g || g.isContextLost()) return true; g.getExtension('WEBGL_lose_context')?.loseContext(); return false; } catch { return true; } },
+  mira3() {
+    let u = 0, n = 0; const t = setInterval(() => { if (this.listo || this.pref() === '2d' || document.hidden) { u = 0; return; } if (++u < 10) return; u = -20; const d = document.createElement('div'); d.className = 'aviso'; d.textContent = this.perdido || this.sinPlaca() ? 'El 3D no arrancó. Cerrá el navegador del todo y volvé a abrirlo: tu carrera está guardada.' : 'El 3D todavía está bajando. Podés jugar igual, aparece solo.'; document.querySelector('#avisos')?.append(d); setTimeout(() => d.remove(), 9000); if (++n > 2) clearInterval(t); }, 2000);
+  },
   get activo() { return this.listo && this.pref() !== '2d'; },
   /* Si algo falla (sin señal, el celular ocupado) no se rinde: vuelve a probar solo, y cada jugada lo intenta de nuevo con asegura() */
   vez: 0, perdido: 0, vis: 0, cortes: [],
   init() { return this._ini ||= this.prepara().then(ok => { this._ini = null; if (!ok && this.pref() !== '2d' && ++this.vez < 6) setTimeout(() => this.init(), 5000 * this.vez); return ok; }); },
-  trae() { return this._imp ||= import(this.URL + (this.nImp ? '?r=' + this.nImp : '')).catch(e => { this._imp = null; this.nImp = (this.nImp || 0) + 1; throw e; }); },
+  /* Si el servidor del motor falla o en seis segundos no contestó, arranca también la copia propia (js/lib) y gana la primera que llega */
+  trae() { return this._imp ||= new Promise((ok, no) => { let f = 0, ya = 0; const mal = e => { propia(); if (++f > 1) no(e); }, propia = () => { if (ya) return; ya = 1; clearTimeout(tm); import(new URL('js/lib/three.module.min.js' + (this.nImp ? '?r=' + this.nImp : ''), document.baseURI).href).then(ok, mal); }, tm = setTimeout(propia, 6000); import(this.URL + (this.nImp ? '?r=' + this.nImp : '')).then(m => { clearTimeout(tm); ok(m); }, mal); }).catch(e => { this._imp = null; this.nImp = (this.nImp || 0) + 1; throw e; }); },
   async prepara() {
     if (this.listo) return true; if (this.pref() === '2d') return false; if (this.r) return this.listo;
     try {
