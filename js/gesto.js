@@ -51,10 +51,10 @@ const GESTO = {
   },
   /* Cuánto dobla la pelota de lo que dibujaste: con 1 calca el trazo y era demasiado. Termina igual donde terminó el dedo */
   COMBA: .7,
-  /* Lo más que se puede abrir la pelota, en proporción a la distancia: 1,4 m en un tiro libre de 24 m. Si dibujás más que eso no vuelve: sale para donde
-     arrancó el trazo, dobla lo que puede y termina del lado de la panza. Los pases y el córner olímpico quedan como estaban */
+  /* Lo más que se puede abrir la pelota, en proporción a la distancia: 1,4 m en un tiro libre de 24 m. Con una curva común (hasta un quinto del largo del trazo) dobla
+     menos de lo dibujado pero cae donde termina el dedo: a mano nadie hace una recta. Si exagerás no vuelve: termina del lado de la panza. Los pases y el córner olímpico quedan como estaban */
   tope(J, g) {
-    const T = g.T, k = J.sp.k, oli = J.sp.v === 'olimpico', b = J.pun; if (oli || k === 'pase' || k === 'centro') return { T, B: clamp(g.c, -.2, .2) * (oli ? 1 : this.COMBA) }; const dx = T.x - b.x, dy = T.y - b.y, d = Math.hypot(dx, dy), M = clamp(.015 + .0018 * Math.min(d, Math.hypot(b.x, b.y) + 2), .03, .06), w = clamp(g.c, -.3, .3) * this.COMBA, s = Math.sign(w), e = Math.max(0, Math.abs(w) - M - .012) * 2.400;
+    const T = g.T, k = J.sp.k, oli = J.sp.v === 'olimpico', b = J.pun; if (oli || k === 'pase' || k === 'centro') return { T, B: clamp(g.c, -.2, .2) * (oli ? 1 : this.COMBA) }; const dx = T.x - b.x, dy = T.y - b.y, d = Math.hypot(dx, dy), M = clamp(.015 + .0018 * Math.min(d, Math.hypot(b.x, b.y) + 2), .03, .06), w = clamp(g.c, -.3, .3) * this.COMBA, s = Math.sign(w), e = Math.max(0, Math.abs(w) - .13) * 3;
     return { T: e ? { ...T, x: T.x - dy * e * s, y: T.raso ? T.y + dx * e * s : T.y } : T, B: s * Math.min(Math.abs(w), M) };
   },
   /* Error en grados: base, por falta de atributo, por fuerza, por fuerza sin atributo, y lo mismo por la comba */
