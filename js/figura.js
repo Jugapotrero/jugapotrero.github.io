@@ -6,7 +6,8 @@ const J3 = {
   dl: null, m: null, tx: {}, kits: new Map(),
   /* Velocidad real, en metros por segundo, a la que cada movimiento no patina */
   VEL: { quieto: 0, camina: 1.300, trota: 7.200, corre: 11 },
-  baja() { return this.dl ||= new Promise((r, n) => { const s = document.createElement('script'); s.src = 'data/jugador.js'; s.onload = r; s.onerror = () => { this.dl = null; n(new Error('jugador.js')); }; document.head.append(s); }).then(() => this.arma()); },
+  /* Si llega cuando el 3D ya arrancó con el muñeco simple, cambia todo por el de verdad */
+  baja() { return this.dl ||= BAJA.pide('jugador', () => typeof JUG !== 'undefined', 0).fin.then(() => this.arma()).then(() => { if (!T3.listo) return; FOTO.hechas.clear(); if (typeof V3 !== 'undefined') { V3.ves.key = ''; V3.key = ''; } window.dispatchEvent(new Event('tres')); }); },
   async arma() {
     this.m = MOD.leer(JUG.glb); this.clip = Object.fromEntries(this.m.clips.map(c => { c.tracks = c.tracks.filter(t => t.name.endsWith('.quaternion') || t.name === 'pelvis.position'); return [c.name, c]; })); this.malla = Object.fromEntries(this.m.J.nodes.filter(n => n.mesh !== undefined).map(n => [n.name, this.m.mallas[n.mesh].partes[0].g]));
     MANO.arma(this.m, ['cuerpo', 'cuerpo_b', 'guante'].map(n => this.malla[n]).filter(Boolean)); DET.piernas(); DET.tapones(); this.peina(); RAS.arma();
@@ -98,4 +99,6 @@ class Figura extends Muneco {
   }
 }
 /* Usa el modelo nuevo si ya bajó; si no, el muñeco simple */
+/* Se empieza a bajar ya, a la par del motor 3D */
+if (typeof BAJA !== 'undefined' && typeof document !== 'undefined' && document.head) BAJA.pide('jugador', () => typeof JUG !== 'undefined', 0);
 const nuevoJugador = o => J3.m ? new Figura(o) : new Muneco(o);

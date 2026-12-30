@@ -2,6 +2,23 @@
    se quedaba sin lugar en la placa, se trababa y hasta rompía las letras de la página */
 const lapiz = c => c.getContext('2d', { willReadFrequently: true });
 /* Utilidades compartidas: azar con semilla, formato, íconos y camisetas */
+/* Los archivos pesados (jugador, escudos, camisetas, sonidos) bajan de a dos y por orden de importancia: todos juntos, con poca señal, no llegaba ninguno.
+   pide(nombre en data/, cómo saber que llegó, orden) → { ya: espera como mucho dos intentos, fin: espera a que llegue de verdad }. El que falla se vuelve a pedir */
+const BAJA = {
+  L: [], n: 0, MAX: 2, de: {},
+  pide(f, hay, pr = 5) {
+    if (this.de[f]) return this.de[f]; const x = this.de[f] = { f, hay, pr, k: 0 }; x.ya = new Promise(r => x._ya = r); x.fin = new Promise(r => x._fin = r); this.L.push(x); queueMicrotask(() => this.sigue()); return x;
+  },
+  sigue() {
+    while (this.n < this.MAX) {
+      const x = this.L.sort((a, b) => a.pr - b.pr)[0]; if (!x) break; this.L.shift(); this.n++; x.k++; let hecho = 0; const s = document.createElement('script'), listo = ok => {
+        if (hecho) return; hecho = 1; clearTimeout(tm); this.n--; if (ok) { x.ok = 1; x._ya(true); x._fin(true); this.V = this.V?.filter(v => !v()); } else { if (x.k > 1) x._ya(false); if (x.k < 12) setTimeout(() => { this.L.push(x); this.sigue(); }, Math.min(20000, 1000 * 2 ** (x.k - 1))); } this.sigue();
+      }, tm = setTimeout(() => listo(false), 90000); s.src = `data/${x.f}.js` + (x.k > 1 ? '?r=' + x.k : ''); s.onerror = () => listo(false); s.onload = () => listo(!!x.hay()); document.head.append(s);
+    }
+  },
+  /* Hace f recién cuando llegó todo lo que está antes de ese orden */
+  tras(pr, f) { const v = () => { if (Object.values(this.de).some(x => !x.ok && x.pr < pr)) return false; f(); return true; }; if (!v()) (this.V ||= []).push(v); }
+};
 const $ = (q, r = document) => r.querySelector(q);
 const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 /* Nombre de un club dentro de una caja angosta: la letra se achica según la palabra más larga (ver .nom en el CSS) */

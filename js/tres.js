@@ -25,7 +25,7 @@ const T3 = {
       T = await Promise.race([this.trae(), new Promise((_, n) => setTimeout(() => n(new Error('tiempo')), 25000))]);
       /* Las camisetas y los carteles se pintan una sola vez: antes tienen que estar las letras */
       await Promise.race([Promise.all(['900 40px "Big Shoulders"', '800 40px "Big Shoulders"', '700 20px Figtree'].map(f => document.fonts.load(f, 'Aá9'))), new Promise(r => setTimeout(r, 4000))]).catch(() => { });
-      await Promise.race([J3.baja(), new Promise(r => setTimeout(r, 12000))]).catch(e => console.warn('Sigo con el jugador simple:', e.message));
+      await Promise.race([J3.baja(), new Promise(r => setTimeout(r, 20000))]).catch(e => console.warn('Sigo con el jugador simple:', e.message));
       this.crea(); this.listo = true; window.dispatchEvent(new Event('tres')); return true;
     } catch (e) { console.warn('Sin 3D por ahora:', e.message); return false; }
   },

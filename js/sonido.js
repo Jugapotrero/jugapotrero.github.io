@@ -9,7 +9,7 @@ const SND = {
     } catch { this.on = false; return null; } return this.ctx;
   },
   /* Baja el archivo una sola vez; se decodifica recién con el primer toque, cuando el navegador deja sonar */
-  baja() { return this.dl ||= new Promise(r => { const s = document.createElement('script'); s.src = 'data/sonidos.js'; s.onload = r; s.onerror = () => { this.dl = null; r(); }; document.head.append(s); }); },
+  baja() { return this.dl ||= BAJA.pide('sonidos', () => window.SONIDOS, 3).fin; },
   async abre() {
     await this.baja(); const D = window.SONIDOS; if (!D) return; await Promise.all(Object.entries(D).map(async ([n, t]) => {
       try { const x = atob(t), a = new Uint8Array(x.length); for (let i = 0; i < a.length; i++) a[i] = x.charCodeAt(i); const b = await this.ctx.decodeAudioData(a.buffer), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; this.ini[n] = Math.max(0, i / b.sampleRate - .003); this.b[n] = b; if (n === 'amb' && this.amb) this.ambiente(); } catch { }
@@ -47,7 +47,7 @@ const MUS = {
   VOL: .3, EMP: 1.600, el: null, hay: false, quiere: true,
   get on() { try { return localStorage.getItem('potrero:mus') !== '0'; } catch { return true; } },
   set on(v) { try { localStorage.setItem('potrero:mus', v ? '1' : '0'); } catch { } v ? this.toca() : this.calla(.3); },
-  baja() { return this.dl ||= new Promise(r => { const s = document.createElement('script'); s.src = 'data/musica.js'; s.onload = () => { try { const x = atob(window.MUSICA), a = new Uint8Array(x.length); for (let i = 0; i < a.length; i++) a[i] = x.charCodeAt(i); window.MUSICA = null; this.url = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' })); } catch { } r(); }; s.onerror = () => { this.dl = null; r(); }; document.head.append(s); }); },
+  baja() { return this.dl ||= new Promise(r => { BAJA.pide('musica', () => window.MUSICA, 9).fin.then(() => { try { const x = atob(window.MUSICA), a = new Uint8Array(x.length); for (let i = 0; i < a.length; i++) a[i] = x.charCodeAt(i); window.MUSICA = null; this.url = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' })); } catch { } r(); }); }); },
   async toca() {
     this.quiere = true; if (!this.on || !SND.on || document.hidden) return; const c = SND.init(); if (!c) return; await this.baja(); if (!this.url || !this.quiere || !this.on || !SND.on) return;
     if (!this.el) { this.g = c.createGain(); this.g.gain.value = 0; this.g.connect(c.destination); this.el = [0, 1].map(() => { const a = new Audio(this.url), g = c.createGain(); a.preload = 'auto'; c.createMediaElementSource(a).connect(g).connect(this.g); a.gn = g; a.ontimeupdate = () => { if (a === this.el[this.k] && a.duration && a.currentTime > a.duration - this.EMP) this.empalma(); }; return a; }); this.k = 0; }
