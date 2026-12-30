@@ -57,7 +57,7 @@ function specJugada(P, kind) {
   const at = S.me.at[KATR[kind]] - PUES.quita(), riv = P.R.str, dd = (S.cfg.dif - 1) * .11; const lg = P.m.sel ? 1 : nivel(), k = P.Y.k;
   return RIV.jug(P, kind, {
     k: kind, v: P.nx?.v || VARI.elige(kind), lado: P.nx?.lado, dif: S.cfg.dif, clima: P.clima, viento: VIENTO.para(P), min: P.min, nom: S.me.apo || S.me.ape, kit: k, rk: UTILERO.mal(k, P.R.k) ? ['l', lumi(P.R.k[1]) > 128 ? '1a1d26' : 'f2f2ee', P.R.k[2]] : P.R.k, gk: ['l', 'e9d53b', '222222'], gkm: ['l', '18a07a', 'ffffff'], num: S.me.num || 9, piel: S.me.piel, pelo: S.me.pelo, zur: S.me.zur ? 1 : 0, niv: lg, noche: (S.w.wk + (P.m.a || 0)) % 3 !== 0, lk: P.neutral ? null : UTILERO.tit(P, 0), pared: (P.m.sel ? P.E[0].nm : club(P.E[0].i)[F.city]).toUpperCase().slice(0, 18),
-    q: clamp(.52 + (P.nx?.q || 0) + (at - riv) / 38 + (S.b.cab - 50) / 420 + HIN.pulso(P) + STAM.q(P) - dd, .06, .97), d: clamp(.45 + (riv - at) / 45 + dd, .08, .95), kS: clamp(.5 + (riv - at) / 48 + dd, .1, .95), tm: P.Y.str, riv, calma: lerp(.86, 1.120, S.b.cab / 100)
+    q: clamp(.52 + (P.nx?.q || 0) + (at - riv) / 38 + (S.b.cab - 50) / 420 + HIN.pulso(P) + STAM.q(P) - dd, .06, .97), /* la defensa y el arquero de ellos dependen sobre todo de lo que ellos son: que vos seas un crack ya cuenta en q */ d: clamp(.5 + (riv - at) / 75 + dd, .26, .95), kS: ARQU.nivel(riv, at, S.cfg.dif), tm: P.Y.str, riv, calma: lerp(.86, 1.120, S.b.cab / 100)
   });
 }
 /* Resultado de una jugada → nota, goles, tarjetas. Devuelve texto y jugada encadenada */
