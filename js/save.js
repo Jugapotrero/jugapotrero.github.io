@@ -8,7 +8,7 @@ const SV = {
   /* Mientras corre la semana solo se guarda en los puntos seguros (con f): después de vivirla y después de cada partido.
      S.med dice por dónde iba, así si se corta la página se retoma ahí y no se repite ni se pierde nada */
   no: 0,
-  guardar(f) { if (this.no && !f) return true; S.rng = RNG.s; const ok = this.put(this.slot, PACK.texto(S)); this.put('m' + this.slot, JSON.stringify(this.meta())); return ok; },
+  guardar(f) { if (this.no && !f) return true; S.rng = RNG.s; const ok = this.put(this.slot, PACK.texto(S)); this.put('m' + this.slot, JSON.stringify(this.meta())); try { RK.toca(); } catch (e) { console.warn('ranking', e); } return ok; },
   /* Navegadores donde la partida corre peligro. En iPhone, lo que guarda una página metida dentro de otra se borra al cerrar */
   riesgo() {
     if (this._ri !== undefined) return this._ri; const u = navigator.userAgent, ap = /Instagram/i.test(u) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(u) ? 'Facebook' : /musical_ly|TikTok|Bytedance/i.test(u) ? 'TikTok' : /Twitter/i.test(u) ? 'X' : '', ios = /iPhone|iPad|iPod/.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1; let ok = false, pro = false; try { pro = window.top === window; } catch { } const inst = navigator.standalone || matchMedia('(display-mode: standalone)').matches; try { localStorage.setItem('potrero:p', '1'); ok = localStorage.getItem('potrero:p') === '1'; localStorage.removeItem('potrero:p'); } catch { }
